@@ -1,5 +1,10 @@
 package com.payent.delivery.core.network
 
+import com.google.gson.GsonBuilder
+import com.google.gson.TypeAdapter
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import com.google.gson.stream.JsonWriter
 import com.payent.delivery.BuildConfig
 import com.payent.delivery.core.common.AppConstants
 import okhttp3.Interceptor
@@ -12,6 +17,35 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 object ApiClientFactory {
+
+    private class BooleanTypeAdapter : TypeAdapter<Boolean>() {
+        override fun write(out: JsonWriter, value: Boolean?) {
+            if (value == null) {
+                out.nullValue()
+            } else {
+                out.value(value)
+            }
+        }
+
+        override fun read(reader: JsonReader): Boolean {
+            return when (reader.peek()) {
+                JsonToken.BOOLEAN -> reader.nextBoolean()
+                JsonToken.NUMBER -> reader.nextInt() != 0
+                JsonToken.STRING -> {
+                    val str = reader.nextString().trim()
+                    str.equals("true", ignoreCase = true) || str == "1"
+                }
+                JsonToken.NULL -> {
+                    reader.nextNull()
+                    false
+                }
+                else -> {
+                    reader.skipValue()
+                    false
+                }
+            }
+        }
+    }
 
     private class HostFallbackInterceptor : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
@@ -71,10 +105,15 @@ object ApiClientFactory {
         okHttpClient: OkHttpClient
     ): Retrofit {
         val safeBaseUrl = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
+        val gson = GsonBuilder()
+            .registerTypeAdapter(Boolean::class.java, BooleanTypeAdapter())
+            .registerTypeAdapter(Boolean::class.javaObjectType, BooleanTypeAdapter())
+            .create()
+
         return Retrofit.Builder()
             .baseUrl(safeBaseUrl)
             .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
     }
 
