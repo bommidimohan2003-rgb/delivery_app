@@ -4,6 +4,7 @@ import com.payent.delivery.core.network.NetworkResult
 import com.payent.delivery.data.remote.dto.KycDocumentItemDto
 import com.payent.delivery.data.remote.dto.KycStatusDataDto
 import com.payent.delivery.data.remote.dto.RegisterResponseDto
+import com.payent.delivery.data.remote.dto.SendOtpResponseDto
 import com.payent.delivery.domain.model.AuthState
 import com.payent.delivery.domain.model.DeliveryPartner
 import kotlinx.coroutines.flow.Flow
@@ -16,8 +17,11 @@ interface AuthRepository {
         email: String,
         phoneNumber: String,
         vehicleType: String = "MOTORCYCLE",
-        vehicleRegNumber: String? = null
+        vehicleRegNumber: String? = null,
+        password: String? = null
     ): NetworkResult<RegisterResponseDto>
+    suspend fun sendOtp(email: String): NetworkResult<SendOtpResponseDto>
+    suspend fun verifyOtp(email: String, otp: String): NetworkResult<Boolean>
     suspend fun login(partnerIdOrEmail: String, password: String): NetworkResult<DeliveryPartner>
     suspend fun setupPassword(setupToken: String, newPassword: String): NetworkResult<Boolean>
     suspend fun forgotPassword(identifier: String): NetworkResult<Boolean>

@@ -14,8 +14,11 @@ import com.payent.delivery.data.remote.dto.RefreshTokenRequestDto
 import com.payent.delivery.data.remote.dto.RegisterRequestDto
 import com.payent.delivery.data.remote.dto.RegisterResponseDto
 import com.payent.delivery.data.remote.dto.ResetPasswordRequestDto
+import com.payent.delivery.data.remote.dto.SendOtpRequestDto
+import com.payent.delivery.data.remote.dto.SendOtpResponseDto
 import com.payent.delivery.data.remote.dto.SetupPasswordRequestDto
 import com.payent.delivery.data.remote.dto.UpdateProfileRequestDto
+import com.payent.delivery.data.remote.dto.VerifyOtpRequestDto
 import com.payent.delivery.domain.model.AuthState
 import com.payent.delivery.domain.model.DeliveryPartner
 import com.payent.delivery.domain.model.KycStatus
@@ -56,7 +59,8 @@ class AuthRepositoryImpl(
         email: String,
         phoneNumber: String,
         vehicleType: String,
-        vehicleRegNumber: String?
+        vehicleRegNumber: String?,
+        password: String?
     ): NetworkResult<RegisterResponseDto> {
         return safeApiCall(dispatchers.io) {
             authApiService.register(
@@ -65,9 +69,27 @@ class AuthRepositoryImpl(
                     email = email,
                     phone = phoneNumber,
                     vehicleType = vehicleType,
-                    vehicleRegistrationNumber = vehicleRegNumber
+                    vehicleRegistrationNumber = vehicleRegNumber,
+                    password = password
                 )
             )
+        }
+    }
+
+    override suspend fun sendOtp(email: String): NetworkResult<SendOtpResponseDto> {
+        return safeApiCall(dispatchers.io) {
+            authApiService.sendOtp(SendOtpRequestDto(email = email))
+        }
+    }
+
+    override suspend fun verifyOtp(email: String, otp: String): NetworkResult<Boolean> {
+        return when (val result = safeApiCall(dispatchers.io) {
+            authApiService.verifyOtp(VerifyOtpRequestDto(email = email, otp = otp))
+        }) {
+            is NetworkResult.Success -> NetworkResult.Success(result.data.success)
+            is NetworkResult.ApiError -> NetworkResult.ApiError(result.code, result.message)
+            is NetworkResult.NetworkError -> NetworkResult.NetworkError(result.exception)
+            is NetworkResult.UnknownError -> NetworkResult.UnknownError(result.exception)
         }
     }
 

@@ -9,7 +9,23 @@ data class RegisterRequestDto(
     @SerializedName("vehicle_type")
     val vehicleType: String = "MOTORCYCLE",
     @SerializedName("vehicle_registration_number")
-    val vehicleRegistrationNumber: String? = null
+    val vehicleRegistrationNumber: String? = null,
+    val password: String? = null
+)
+
+data class SendOtpRequestDto(
+    val email: String
+)
+
+data class SendOtpResponseDto(
+    val success: Boolean = true,
+    val message: String? = null,
+    val otp: String? = null
+)
+
+data class VerifyOtpRequestDto(
+    val email: String,
+    val otp: String
 )
 
 data class RegisterResponseDto(
@@ -30,7 +46,8 @@ data class RegisterDataDto(
     @SerializedName("kyc_status")
     val kycStatus: String? = null,
     @SerializedName("created_at")
-    val createdAt: String? = null
+    val createdAt: String? = null,
+    val otp: String? = null
 )
 
 data class LoginRequestDto(

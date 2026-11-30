@@ -190,9 +190,16 @@ class AuthViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val formattedPhone = if (!phone.startsWith("+")) "+91$phone" else phone
-            when (val result = authRepository.register(name, email, formattedPhone, vehicleType, vehicleReg)) {
+            when (val result = authRepository.register(name, email, formattedPhone, vehicleType, vehicleReg, password)) {
                 is NetworkResult.Success -> {
                     val assignedId = result.data.data?.partnerId ?: "Registered"
+                    val receivedOtp = result.data.data?.otp
+                    val msg = if (receivedOtp != null) {
+                        "Registration submitted! Code dispatched to $email. (Code: $receivedOtp)"
+                    } else {
+                        "Registration submitted! A 6-digit verification code has been dispatched to $email."
+                    }
+                    startResendTimer(60)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -203,7 +210,7 @@ class AuthViewModel(
                             partnerId = assignedId,
                             maskedPhoneNumber = maskPhoneNumber(phone),
                             maskedEmail = maskEmail(email),
-                            infoMessage = "Registration submitted! A 6-digit verification code has been dispatched via SMTP to $email.",
+                            infoMessage = msg,
                             fullNameError = null,
                             emailError = null,
                             phoneNumberError = null,
@@ -217,24 +224,10 @@ class AuthViewModel(
                     _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
                 }
                 is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
-                    // Demo/local SMTP flow: allow partner to proceed to Email OTP verification
-                    val assignedId = "DP-${(1000..9999).random()}"
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isRegistrationSuccess = true,
-                            isRegisteredSuccess = true,
-                            isOtpSent = true,
-                            registeredPartnerId = assignedId,
-                            partnerId = assignedId,
-                            maskedPhoneNumber = maskPhoneNumber(phone),
-                            maskedEmail = maskEmail(email),
-                            infoMessage = "Registration submitted! A 6-digit verification code has been dispatched via SMTP to $email.",
-                            fullNameError = null,
-                            emailError = null,
-                            phoneNumberError = null,
-                            passwordError = null,
-                            confirmPasswordError = null
+                            errorMessage = "Unable to connect to Payent server at http://10.0.2.2:8000. Please ensure the backend is running."
                         )
                     }
                 }
@@ -535,43 +528,128 @@ class AuthViewModel(
 
     fun verifyOtp(onSuccess: (() -> Unit)? = null) {
         val code = _uiState.value.otp.trim()
+        val email = _uiState.value.email.trim()
         if (code.length < 4) {
             _uiState.update { it.copy(errorMessage = "Please enter a valid verification code.") }
             return
         }
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    isOtpVerified = true,
-                    infoMessage = "Verification successful."
-                )
+            when (val result = authRepository.verifyOtp(email, code)) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isOtpVerified = true,
+                            infoMessage = "Email verified successfully!"
+                        )
+                    }
+                    onSuccess?.invoke()
+                }
+                is NetworkResult.ApiError -> {
+                    val msg = mapApiError(result.code, result.message)
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = msg
+                        )
+                    }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "Connection error. Unable to verify code with server."
+                        )
+                    }
+                }
             }
-            onSuccess?.invoke()
         }
     }
 
     fun resendOtp() {
-        startResendTimer(60)
-        _uiState.update {
-            it.copy(
-                infoMessage = "A new verification code has been sent to your email."
-            )
+        val email = _uiState.value.email.trim()
+        if (email.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Email address is required to resend verification code.") }
+            return
+        }
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        viewModelScope.launch {
+            when (val result = authRepository.sendOtp(email)) {
+                is NetworkResult.Success -> {
+                    startResendTimer(60)
+                    val otpVal = result.data.otp
+                    val msg = if (otpVal != null) {
+                        "A new verification code has been dispatched to $email. (Code: $otpVal)"
+                    } else {
+                        "A new verification code has been dispatched to your email."
+                    }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            infoMessage = msg
+                        )
+                    }
+                }
+                is NetworkResult.ApiError -> {
+                    val msg = mapApiError(result.code, result.message)
+                    _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "Server connection unavailable. Please check your connection."
+                        )
+                    }
+                }
+            }
         }
     }
 
     fun sendOtpForExistingEmail(email: String = "") {
-        val targetEmail = if (email.isNotBlank()) email else _uiState.value.email
+        val targetEmail = if (email.isNotBlank()) email else _uiState.value.email.trim()
+        if (targetEmail.isBlank()) return
         _uiState.update {
             it.copy(
                 email = targetEmail,
                 maskedEmail = maskEmail(targetEmail),
                 isOtpSent = true,
+                isLoading = true,
                 errorMessage = null
             )
         }
-        startResendTimer(60)
+        viewModelScope.launch {
+            when (val result = authRepository.sendOtp(targetEmail)) {
+                is NetworkResult.Success -> {
+                    startResendTimer(60)
+                    val otpVal = result.data.otp
+                    val msg = if (otpVal != null) {
+                        "Verification code sent to $targetEmail. (Code: $otpVal)"
+                    } else {
+                        "Verification code sent to $targetEmail."
+                    }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            infoMessage = msg
+                        )
+                    }
+                }
+                is NetworkResult.ApiError -> {
+                    val msg = mapApiError(result.code, result.message)
+                    _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "Server connection unavailable."
+                        )
+                    }
+                }
+            }
+        }
     }
 
     private fun startResendTimer(seconds: Int) {

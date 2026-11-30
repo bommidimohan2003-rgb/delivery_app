@@ -12,8 +12,11 @@ import com.payent.delivery.data.remote.dto.RefreshTokenRequestDto
 import com.payent.delivery.data.remote.dto.RegisterRequestDto
 import com.payent.delivery.data.remote.dto.RegisterResponseDto
 import com.payent.delivery.data.remote.dto.ResetPasswordRequestDto
+import com.payent.delivery.data.remote.dto.SendOtpRequestDto
+import com.payent.delivery.data.remote.dto.SendOtpResponseDto
 import com.payent.delivery.data.remote.dto.SetupPasswordRequestDto
 import com.payent.delivery.data.remote.dto.UpdateProfileRequestDto
+import com.payent.delivery.data.remote.dto.VerifyOtpRequestDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.http.Body
@@ -27,6 +30,12 @@ interface AuthApiService {
 
     @POST("api/delivery-partner/register")
     suspend fun register(@Body request: RegisterRequestDto): RegisterResponseDto
+
+    @POST("api/delivery-partner/auth/send-otp")
+    suspend fun sendOtp(@Body request: SendOtpRequestDto): SendOtpResponseDto
+
+    @POST("api/delivery-partner/auth/verify-otp")
+    suspend fun verifyOtp(@Body request: VerifyOtpRequestDto): GenericResponseDto
 
     @POST("api/delivery-partner/auth/login")
     suspend fun login(@Body request: LoginRequestDto): AuthResponseDto
