@@ -224,10 +224,13 @@ class AuthViewModel(
                     _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
                 }
                 is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    val exMsg = (result as? NetworkResult.NetworkError)?.exception?.message
+                        ?: (result as? NetworkResult.UnknownError)?.exception?.message
+                        ?: "Connection timed out"
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Unable to connect to Payent server at http://10.0.2.2:8001. Please ensure the backend is running."
+                            errorMessage = "Unable to connect to Payent server at port 8001 ($exMsg). Please ensure the backend is running."
                         )
                     }
                 }
@@ -286,10 +289,13 @@ class AuthViewModel(
                     }
                 }
                 is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    val exMsg = (result as? NetworkResult.NetworkError)?.exception?.message
+                        ?: (result as? NetworkResult.UnknownError)?.exception?.message
+                        ?: "Connection failed"
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Server connection unavailable. Please verify API configuration."
+                            errorMessage = "Server connection unavailable ($exMsg). Please verify backend is running on port 8001."
                         )
                     }
                 }
