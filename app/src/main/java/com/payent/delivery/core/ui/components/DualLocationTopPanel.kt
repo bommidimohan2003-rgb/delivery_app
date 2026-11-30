@@ -133,9 +133,9 @@ fun DualLocationTopPanel(
             // Connecting visual dash
             Box(
                 modifier = Modifier
-                    .padding(start = 11.dp, top = 2.dp, bottom = 2.dp)
+                    .padding(start = 12.dp, top = 2.dp, bottom = 2.dp)
                     .width(2.dp)
-                    .height(14.dp)
+                    .height(16.dp)
                     .background(Color(0xFF333333))
             )
 

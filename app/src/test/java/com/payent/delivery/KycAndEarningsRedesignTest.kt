@@ -105,7 +105,7 @@ class KycAndEarningsRedesignTest {
         viewModel.submitKycDocuments()
 
         val state = viewModel.uiState.value
-        assertEquals(KycStatus.DOCUMENTS_SUBMITTED, state.partner?.kycStatus)
+        assertEquals(KycStatus.SUBMITTED, state.partner?.kycStatus)
         assertNotNull(state.kycSubmissionDate)
         assertEquals(3, state.submittedDocuments.size)
         assertNull(state.kycValidationMessage)

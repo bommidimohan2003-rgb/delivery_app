@@ -125,7 +125,7 @@ fun OtpVerifyScreen(
                                 .background(OnlineGreen)
                         )
                         Text(
-                            text = "Email verification",
+                            text = "Email verification (SMTP)",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = 0.5.sp
@@ -137,22 +137,22 @@ fun OtpVerifyScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
                     text = "Verify Email",
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         fontSize = if (metrics.isCompactWidth) 26.sp else 30.sp
                     ),
                     color = colors.textPrimary
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 val emailTarget = uiState.maskedEmail.ifBlank { uiState.email.ifBlank { "your registered email" } }
                 Text(
-                    text = "We sent a 6-digit one-time verification code (OTP) to $emailTarget.",
+                    text = "We sent a 6-digit one-time verification code (OTP) via SMTP to $emailTarget.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary,
                     lineHeight = 20.sp

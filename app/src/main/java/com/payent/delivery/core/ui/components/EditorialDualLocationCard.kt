@@ -184,8 +184,8 @@ fun EditorialDualLocationCard(
                     // Car Icon
                     Box(
                         modifier = Modifier
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(17.dp))
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(8.dp))
                             .background(if (selectedMode == TransportMode.CAR) Color(0xFF000000) else Color.Transparent)
                             .clickable { onModeSelected(TransportMode.CAR) }
                             .padding(horizontal = 20.dp),
@@ -202,8 +202,8 @@ fun EditorialDualLocationCard(
                     // Motorcycle Icon (Selected by default)
                     Box(
                         modifier = Modifier
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(17.dp))
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(8.dp))
                             .background(if (selectedMode == TransportMode.MOTORCYCLE) Color(0xFF000000) else Color.Transparent)
                             .clickable { onModeSelected(TransportMode.MOTORCYCLE) }
                             .padding(horizontal = 24.dp),
@@ -220,8 +220,8 @@ fun EditorialDualLocationCard(
                     // Walk Icon
                     Box(
                         modifier = Modifier
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(17.dp))
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(8.dp))
                             .background(if (selectedMode == TransportMode.WALK) Color(0xFF000000) else Color.Transparent)
                             .clickable { onModeSelected(TransportMode.WALK) }
                             .padding(horizontal = 20.dp),

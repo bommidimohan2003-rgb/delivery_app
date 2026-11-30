@@ -1,3 +1,70 @@
 <resources>
     <string name="app_name">PayentDelivery</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_earnings">My Earnings</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="welcome_title">Payent Delivery</string>
+    <string name="welcome_subtitle">Partner Portal</string>
+    <string name="welcome_desc">Deliver equipment, electronics, and rentals for local Payent vendors. Flexible hours and automatic weekly payouts.</string>
+    <string name="benefit_flexible_hours">Flexible Hours</string>
+    <string name="benefit_local_deliveries">Local Deliveries</string>
+    <string name="benefit_weekly_payouts">Weekly Payouts</string>
+    <string name="btn_create_account">Create Account</string>
+    <string name="btn_sign_in_existing">Sign In to Existing Account</string>
+    <string name="sign_in_title">Delivery Partner Sign In</string>
+    <string name="partner_id_hint">Delivery Partner ID</string>
+    <string name="password_hint">Password</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="btn_sign_in">Sign In</string>
+    <string name="no_account_register">Don\'t have an account? Register →</string>
+    <string name="register_title">Create Partner Account</string>
+    <string name="register_subtitle">Register to accept Payent delivery orders.</string>
+
+    <!-- Orders & Delivery -->
+    <string name="tab_available">Available</string>
+    <string name="tab_in_progress">In Progress</string>
+    <string name="tab_completed">Completed</string>
+    <string name="accept_order">Accept Order</string>
+    <string name="start_navigation">Start Navigation</string>
+    <string name="arrived_at_vendor">Arrived at Vendor</string>
+    <string name="arrived_at_renter">Arrived at Renter</string>
+    <string name="request_secret_pin">Request Secret PIN</string>
+    <string name="request_otp">Request OTP</string>
+    <string name="verify_otp">Verify OTP</string>
+    <string name="pickup_completed">Pickup Completed</string>
+    <string name="delivery_completed">Delivery Completed</string>
+    <string name="product_inspection">Product Inspection</string>
+    <string name="report_problem">Report Problem</string>
+
+    <!-- Earnings & Payouts -->
+    <string name="total_earnings_today">Total Earnings Today</string>
+    <string name="total_earnings_weekly">Total Earnings This Week</string>
+    <string name="total_earnings_monthly">Total Earnings This Month</string>
+    <string name="payout_schedule_info">Automatic payouts every Thursday</string>
+    <string name="completed_trips">Completed Deliveries</string>
+
+    <!-- Profile & KYC -->
+    <string name="edit_profile">Edit Profile</string>
+    <string name="complete_kyc">Complete KYC</string>
+    <string name="my_delivery_details">My Delivery Details</string>
+    <string name="kyc_under_review">KYC Under Review</string>
+    <string name="kyc_verified">KYC Verified</string>
+    <string name="kyc_rejected">KYC Resubmission Required</string>
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="sign_out">Sign Out</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="appearance_theme">Appearance Theme</string>
+    <string name="theme_dark">Dark Theme</string>
+    <string name="theme_light">Light Theme</string>
+    <string name="theme_system">System Default</string>
+    <string name="language_preference">App Language</string>
+    <string name="notifications_title">Order Assignment Alerts</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -22,11 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -46,7 +45,7 @@ import androidx.compose.ui.unit.sp
 import com.payent.delivery.ui.theme.StatusError
 
 /**
- * High-contrast 4-digit PIN input component matching the Payent monochrome design system.
+ * High-contrast 4-digit PIN input component matching the PayentDelivery monochrome design system.
  * Strictly manages PIN state as a [String] to preserve leading zeros.
  * Features 4 segmented visual slots, masked bullet display by default, unmask toggle,
  * and high-contrast error states.
@@ -199,7 +198,7 @@ private fun PinDigitSlot(
             .clip(RoundedCornerShape(12.dp))
             .background(backgroundColor)
             .border(
-                width = if (isFocused || isError) 1.5.dp else 1.dp,
+                width = if (isFocused || isError) 2.dp else 1.dp,
                 color = borderColor,
                 shape = RoundedCornerShape(12.dp)
             ),
@@ -209,8 +208,8 @@ private fun PinDigitSlot(
             if (isMasked) {
                 Box(
                     modifier = Modifier
-                        .size(14.dp)
-                        .clip(RoundedCornerShape(7.dp))
+                        .size(12.dp)
+                        .clip(CircleShape)
                         .background(Color.White)
                 )
             } else {

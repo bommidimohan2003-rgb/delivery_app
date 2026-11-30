@@ -644,12 +644,12 @@ private fun KycApprovalSuccessView(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Application Approved!",
+                    text = "Application approved",
                     style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 19.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = textPrimary,
@@ -659,7 +659,7 @@ private fun KycApprovalSuccessView(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Status: APPROVED",
+                    text = "Status: Approved",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold

@@ -240,14 +240,14 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "View All",
+                            text = "View all",
                             style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
                             ),
                             color = textSecondary
                         )
-                        Spacer(modifier = Modifier.width(2.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.Outlined.ChevronRight,
                             contentDescription = "View all available orders",
@@ -314,18 +314,18 @@ private fun HomeHeader(
             Text(
                 text = "Payent",
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = (-0.5).sp
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp
                 ),
                 color = textPrimary
             )
             Text(
-                text = "DELIVERY",
+                text = "Delivery",
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 10.5.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 3.sp
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.5.sp
                 ),
                 color = if (isDark) Color.White else Color(0xFF2563EB)
             )
@@ -414,23 +414,23 @@ private fun HomeStatusAndLocationRow(
         // Left: Online / Offline Status Pill
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(pillBg)
-                .border(1.dp, borderCol, RoundedCornerShape(20.dp))
+                .border(1.dp, borderCol, RoundedCornerShape(10.dp))
                 .clickable(enabled = !isUpdatingStatus, onClick = onToggleOnline)
-                .padding(horizontal = 12.dp, vertical = 7.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isUpdatingStatus) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(10.dp),
-                    strokeWidth = 1.5.dp,
+                    modifier = Modifier.size(12.dp),
+                    strokeWidth = 2.dp,
                     color = textPrimary
                 )
             } else {
                 Box(
                     modifier = Modifier
-                        .size(9.dp)
+                        .size(8.dp)
                         .background(
                             if (isOnline) OnlineGreen else Color(0xFF757575),
                             CircleShape
@@ -438,18 +438,18 @@ private fun HomeStatusAndLocationRow(
                 )
             }
 
-            Spacer(modifier = Modifier.width(7.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Text(
                 text = if (isOnline) "Online" else "Offline",
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 ),
                 color = textPrimary
             )
 
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(4.dp))
 
             Icon(
                 imageVector = Icons.Outlined.KeyboardArrowDown,
@@ -467,24 +467,24 @@ private fun HomeStatusAndLocationRow(
             // "My Location" pill
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(pillBg)
-                    .border(1.dp, borderCol, RoundedCornerShape(20.dp))
+                    .border(1.dp, borderCol, RoundedCornerShape(10.dp))
                     .clickable(onClick = onLocationClick)
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LocationOn,
                     contentDescription = null,
                     tint = textPrimary,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(5.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "My Location",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 12.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     ),
                     color = textPrimary
@@ -505,7 +505,7 @@ private fun HomeStatusAndLocationRow(
                     imageVector = Icons.Outlined.NearMe,
                     contentDescription = "Current location",
                     tint = textPrimary,
-                    modifier = Modifier.size(17.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -556,18 +556,18 @@ private fun HomeKycBanner(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(bannerBg)
-            .border(1.dp, bannerBorder, RoundedCornerShape(18.dp))
+            .border(1.dp, bannerBorder, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Shield badge (pure white in dark mode, blue in light mode)
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(shieldBg),
             contentAlignment = Alignment.Center
         ) {
@@ -575,7 +575,7 @@ private fun HomeKycBanner(
                 imageVector = Icons.Outlined.Shield,
                 contentDescription = null,
                 tint = shieldTint,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 
@@ -586,7 +586,7 @@ private fun HomeKycBanner(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall.copy(
-                    fontSize = 14.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 ),
                 color = Color.White,
@@ -597,8 +597,8 @@ private fun HomeKycBanner(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
                 ),
                 color = if (isDark) Color(0xFFAAAAAA) else Color(0xFF94A3B8),
                 maxLines = 2,
@@ -606,27 +606,27 @@ private fun HomeKycBanner(
             )
         }
 
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
         // White rounded action button
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(Color.White)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 12.dp, vertical = 7.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = buttonText,
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = Color.Black
                 )
-                Spacer(modifier = Modifier.width(3.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                     contentDescription = null,
@@ -806,12 +806,12 @@ private fun AvailableOrderCard(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
-                elevation = if (isDark) 0.dp else 2.5.dp,
-                shape = RoundedCornerShape(20.dp),
+                elevation = if (isDark) 0.dp else 1.dp,
+                shape = RoundedCornerShape(16.dp),
                 ambientColor = Color(0x0A000000),
                 spotColor = Color(0x0D000000)
             )
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(cardBg)
             .clickable(onClick = onCardClick)
             .padding(12.dp)
@@ -824,7 +824,7 @@ private fun AvailableOrderCard(
             Box(
                 modifier = Modifier
                     .size(68.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(if (isDark) Color(0xFF1E1E1E) else Color(0xFFF5F6F8)),
                 contentAlignment = Alignment.Center
             ) {
@@ -842,19 +842,19 @@ private fun AvailableOrderCard(
                         imageVector = displayInfo.icon,
                         contentDescription = null,
                         tint = textPrimary,
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.size(28.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             // Middle Column: Product details and compact chips
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = displayInfo.title,
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 14.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = textPrimary,
@@ -873,9 +873,9 @@ private fun AvailableOrderCard(
                         imageVector = Icons.Outlined.LocationOn,
                         contentDescription = null,
                         tint = textSecondary,
-                        modifier = Modifier.size(11.dp)
+                        modifier = Modifier.size(12.dp)
                     )
-                    Spacer(modifier = Modifier.width(3.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = displayAddress,
                         style = MaterialTheme.typography.bodySmall.copy(
@@ -896,9 +896,9 @@ private fun AvailableOrderCard(
                         imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
                         tint = textSecondary,
-                        modifier = Modifier.size(11.dp)
+                        modifier = Modifier.size(12.dp)
                     )
-                    Spacer(modifier = Modifier.width(3.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = displayInfo.schedule,
                         style = MaterialTheme.typography.bodySmall.copy(
@@ -910,12 +910,12 @@ private fun AvailableOrderCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(5.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 // FlowRow of Compact Chips: Distance, Pickup, Drop (wraps naturally, zero vertical clipping lines)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     // Chip 1: Distance
@@ -1013,20 +1013,20 @@ private fun OrderCompactChip(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
             .background(chipBg)
-            .padding(horizontal = 5.dp, vertical = 2.dp),
+            .padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = textSecondary,
-            modifier = Modifier.size(9.dp)
+            modifier = Modifier.size(12.dp)
         )
-        Spacer(modifier = Modifier.width(3.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 9.5.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Medium
             ),
             color = textSecondary

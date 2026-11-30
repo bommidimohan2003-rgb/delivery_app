@@ -122,7 +122,7 @@ class AuthViewModelTest {
         viewModel.login()
 
         val state = viewModel.uiState.value
-        assertEquals("Invalid email or password.", state.errorMessage)
+        assertEquals("Invalid credentials or account inactive.", state.errorMessage)
     }
 
     @Test

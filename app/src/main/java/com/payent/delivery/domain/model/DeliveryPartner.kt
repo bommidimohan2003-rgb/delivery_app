@@ -28,7 +28,9 @@ enum class KycStatus {
     NOT_SUBMITTED,
     SELECTED_LOCALLY,
     NOT_VERIFIED,
-    VERIFIED;
+    VERIFIED,
+    SUBMITTED,
+    UNDER_REVIEW;
 
     val isApproved: Boolean
         get() = this == APPROVED || this == VERIFIED
@@ -52,5 +54,9 @@ enum class KycDocumentType {
 enum class KycDocumentStatus {
     NOT_STARTED,
     SELECTED_LOCALLY,
-    NOT_VERIFIED
+    NOT_VERIFIED,
+    UNDER_REVIEW,
+    SUBMITTED,
+    APPROVED,
+    REJECTED
 }

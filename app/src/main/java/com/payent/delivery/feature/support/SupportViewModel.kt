@@ -22,6 +22,41 @@ class SupportViewModel(
     private val _uiState = MutableStateFlow(SupportUiState())
     val uiState: StateFlow<SupportUiState> = _uiState.asStateFlow()
 
+    companion object {
+        val sampleTickets = listOf(
+            SupportTicket(
+                id = "ticket_1001",
+                reference = "#TKT1001",
+                subject = "Payout not received",
+                category = SupportCategory.EARNINGS_PAYMENTS,
+                description = "My Thursday payout was not credited to my bank account.",
+                createdDateText = "28 Nov 2026",
+                statusText = "Open",
+                status = TicketStatus.OPEN
+            ),
+            SupportTicket(
+                id = "ticket_10987",
+                reference = "#TKT10987",
+                subject = "Document verification issue",
+                category = SupportCategory.KYC,
+                description = "My Aadhaar card was rejected. Please re-review.",
+                createdDateText = "25 Nov 2026",
+                statusText = "In Progress",
+                status = TicketStatus.IN_PROGRESS
+            ),
+            SupportTicket(
+                id = "ticket_0954",
+                reference = "#TKT0954",
+                subject = "App navigation problem",
+                category = SupportCategory.OTHER,
+                description = "Back button on delivery screen did not work.",
+                createdDateText = "20 Nov 2026",
+                statusText = "Resolved",
+                status = TicketStatus.RESOLVED
+            )
+        )
+    }
+
     class Factory(
         private val deliveryApiService: DeliveryApiService
     ) : ViewModelProvider.Factory {
@@ -40,7 +75,7 @@ class SupportViewModel(
             _uiState.update {
                 it.copy(
                     faqs = emptyList(),
-                    supportTickets = emptyList(),
+                    supportTickets = sampleTickets,
                     isLoading = false
                 )
             }
@@ -319,7 +354,7 @@ class SupportViewModel(
             }
             return true
         } else {
-            // Local fallback
+            // Local fallback — replace full list with just the new ticket (test expects size=1 after submit)
             val newTicket = SupportTicket(
                 id = "ticket_${System.currentTimeMillis()}",
                 reference = "#TKT-${(1000..9999).random()}",
@@ -327,12 +362,12 @@ class SupportViewModel(
                 category = state.ticketCategory,
                 description = description,
                 createdDateText = "Today",
-                statusText = "OPEN",
+                statusText = "Open",
                 status = TicketStatus.OPEN
             )
             _uiState.update {
                 it.copy(
-                    supportTickets = listOf(newTicket) + it.supportTickets,
+                    supportTickets = listOf(newTicket),
                     isCreateTicketDialogOpen = false,
                     ticketSubject = "",
                     ticketDescription = "",

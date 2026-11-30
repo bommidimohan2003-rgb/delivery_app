@@ -178,8 +178,8 @@ fun PayentBrandHeader(
             Text(
                 text = "p",
                 style = TextStyle(
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
                     color = Color.White
                 ),
                 modifier = Modifier.padding(bottom = 2.dp)
@@ -190,21 +190,21 @@ fun PayentBrandHeader(
 
         Column {
             Text(
-                text = "payent",
+                text = "Payent",
                 style = TextStyle(
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
                     color = AuthTokens.TextPrimary,
-                    letterSpacing = (-0.5).sp
+                    letterSpacing = (-0.2).sp
                 )
             )
             Text(
-                text = "DELIVERY",
+                text = "Delivery",
                 style = TextStyle(
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = AuthTokens.TextSecondary,
-                    letterSpacing = 2.5.sp
+                    letterSpacing = 0.5.sp
                 )
             )
         }
@@ -692,7 +692,7 @@ fun SoftPillButton(
                 Text(
                     text = text,
                     style = TextStyle(
-                        fontSize = 14.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = AuthTokens.SoftPillText
                     )
@@ -702,7 +702,7 @@ fun SoftPillButton(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                     contentDescription = null,
                     tint = AuthTokens.SoftPillText,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -725,9 +725,9 @@ fun WelcomeBenefitsCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFFF8FAFC))
-            .border(1.dp, Color(0xFFEDF0F3), RoundedCornerShape(18.dp))
+            .border(1.dp, Color(0xFFEDF0F3), RoundedCornerShape(16.dp))
             .padding(vertical = 16.dp, horizontal = 12.dp)
     ) {
         Row(
@@ -749,7 +749,7 @@ fun WelcomeBenefitsCard(
                 Text(
                     text = item1Title,
                     style = TextStyle(
-                        fontSize = 12.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = AuthTokens.TextPrimary,
                         textAlign = TextAlign.Center
@@ -781,7 +781,7 @@ fun WelcomeBenefitsCard(
                 Text(
                     text = item2Title,
                     style = TextStyle(
-                        fontSize = 12.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = AuthTokens.TextPrimary,
                         textAlign = TextAlign.Center
@@ -813,7 +813,7 @@ fun WelcomeBenefitsCard(
                 Text(
                     text = item3Title,
                     style = TextStyle(
-                        fontSize = 12.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = AuthTokens.TextPrimary,
                         textAlign = TextAlign.Center
@@ -840,7 +840,7 @@ fun PartnerBenefitChip(
             .clip(RoundedCornerShape(AuthTokens.ChipRadius))
             .background(Color(0xFFF9FAFB))
             .border(1.dp, AuthTokens.InputBorder, RoundedCornerShape(AuthTokens.ChipRadius))
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -853,14 +853,14 @@ fun PartnerBenefitChip(
                 tint = iconTint,
                 modifier = Modifier.size(18.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = title,
                 style = TextStyle(
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = AuthTokens.TextPrimary,
-                    lineHeight = 14.sp
+                    lineHeight = 16.sp
                 ),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -886,7 +886,7 @@ fun InlineValidationMessage(
             Text(
                 text = errorMessage,
                 style = TextStyle(
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     color = Color(0xFFEF4444),
                     fontWeight = FontWeight.Medium
                 ),

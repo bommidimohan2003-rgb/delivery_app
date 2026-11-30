@@ -256,7 +256,7 @@ private fun PinDigitCell(
             .clip(RoundedCornerShape(8.dp))
             .background(backgroundColor)
             .border(
-                width = if (isFocused || isError) 1.5.dp else 1.dp,
+                width = if (isFocused || isError) 2.dp else 1.dp,
                 color = borderCol,
                 shape = RoundedCornerShape(8.dp)
             ),
@@ -266,7 +266,7 @@ private fun PinDigitCell(
             if (isMasked) {
                 Box(
                     modifier = Modifier
-                        .size(9.dp)
+                        .size(8.dp)
                         .background(textColor, CircleShape)
                 )
             } else {

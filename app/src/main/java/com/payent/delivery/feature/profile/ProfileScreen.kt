@@ -297,7 +297,7 @@ fun ProfileScreen(
                                 imageVector = Icons.Outlined.PhotoCamera,
                                 contentDescription = "Change Photo",
                                 tint = Color.White,
-                                modifier = Modifier.size(13.dp)
+                                modifier = Modifier.size(12.dp)
                             )
                         }
                     }
@@ -336,7 +336,7 @@ fun ProfileScreen(
                         Text(
                             text = partner?.phoneNumber?.ifBlank { "—" } ?: "—",
                             style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 13.5.sp
+                                fontSize = 14.sp
                             ),
                             color = textSecondary
                         )
@@ -352,7 +352,7 @@ fun ProfileScreen(
                             // Status Pill
                             Row(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .background(
                                         if (isOnline) {
                                             if (isDark) Color(0xFF132E1E) else Color(0xFFDCFCE7)
@@ -360,22 +360,22 @@ fun ProfileScreen(
                                             if (isDark) Color(0xFF242424) else Color(0xFFF3F4F6)
                                         }
                                     )
-                                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(7.dp)
+                                        .size(8.dp)
                                         .background(
                                             if (isOnline) Color(0xFF16A34A) else Color(0xFF9CA3AF),
                                             CircleShape
                                         )
                                 )
-                                Spacer(modifier = Modifier.width(5.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = if (isOnline) "Online" else "Offline",
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 11.5.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     ),
                                     color = if (isOnline) Color(0xFF16A34A) else Color(0xFF6B7280)
@@ -428,10 +428,10 @@ fun ProfileScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(Color.Black)
                         .clickable(onClick = onNavigateToKyc)
-                        .padding(horizontal = 14.dp, vertical = 13.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -441,7 +441,7 @@ fun ProfileScreen(
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(Color(0xFF1E222A)),
                             contentAlignment = Alignment.Center
                         ) {
@@ -449,7 +449,7 @@ fun ProfileScreen(
                                 imageVector = Icons.Outlined.Shield,
                                 contentDescription = null,
                                 tint = Color.White,
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
 
@@ -460,7 +460,7 @@ fun ProfileScreen(
                             Text(
                                 text = bannerTitle,
                                 style = MaterialTheme.typography.titleSmall.copy(
-                                    fontSize = 14.5.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 color = Color.White,
@@ -471,8 +471,8 @@ fun ProfileScreen(
                             Text(
                                 text = bannerSubtitle,
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    fontSize = 11.5.sp,
-                                    lineHeight = 14.sp
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp
                                 ),
                                 color = Color(0xFF9CA3AF),
                                 maxLines = 2,
@@ -480,21 +480,21 @@ fun ProfileScreen(
                             )
                         }
 
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
 
                         // White action pill button
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(Color.White)
                                 .clickable(onClick = onNavigateToKyc)
-                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = bannerAction,
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 color = Color.Black
@@ -621,7 +621,7 @@ private fun ProfileMenuRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 15.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Leading Icon
@@ -639,7 +639,7 @@ private fun ProfileMenuRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(
-                    fontSize = 14.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 ),
                 color = textPrimary
@@ -648,7 +648,7 @@ private fun ProfileMenuRow(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 11.5.sp
+                    fontSize = 12.sp
                 ),
                 color = textSecondary
             )
@@ -666,7 +666,7 @@ private fun ProfileMenuRow(
                 Text(
                     text = badgeText,
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 10.5.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = Color.White

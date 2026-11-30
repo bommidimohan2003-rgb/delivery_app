@@ -1,10 +1,11 @@
 package com.payent.delivery.feature.auth
 
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,49 +21,62 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.payent.delivery.ui.theme.LocalPayentColors
 
 /**
- * Editorial Redesign of Screen 3: Create Partner Account
- * matching the reference design (Phone 3).
+ * Editorial Redesign of Register Screen matching User Reference (Screen 3: Create Account).
+ * Features:
+ *  - Circular Back button
+ *  - Bold title "Create Account"
+ *  - Clean bordered card container containing:
+ *      * Username (Person icon)
+ *      * Email (Mail icon)
+ *      * Phone Number (Phone icon)
+ *      * Password (Lock icon + visibility toggle)
+ *      * Confirm Password (Lock icon + visibility toggle)
+ *      * "Create Account" primary action button
+ *  - "Already have an account? Sign In" footer
+ *  - Triggers Email OTP verification via SMTP on registration submission
  */
 @Composable
 fun RegisterScreen(
@@ -72,65 +86,20 @@ fun RegisterScreen(
     onNavigateToOtpVerify: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val colors = LocalPayentColors.current
     val scrollState = rememberScrollState()
-    val context = LocalContext.current
 
-    var legalDialogTitle by remember { mutableStateOf<String?>(null) }
-    var legalDialogContent by remember { mutableStateOf<String?>(null) }
-
-    // When OTP is generated, navigate to OTP verification screen
+    // When registration dispatches OTP via SMTP, proceed directly to Email OTP Verification Screen
     LaunchedEffect(uiState.isOtpSent) {
         if (uiState.isOtpSent) {
             onNavigateToOtpVerify()
         }
     }
 
-    if (legalDialogTitle != null) {
-        AlertDialog(
-            onDismissRequest = {
-                legalDialogTitle = null
-                legalDialogContent = null
-            },
-            title = {
-                Text(
-                    text = legalDialogTitle ?: "",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = AuthTokens.TextPrimary
-                )
-            },
-            text = {
-                Text(
-                    text = legalDialogContent ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AuthTokens.TextSecondary
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        legalDialogTitle = null
-                        legalDialogContent = null
-                    }
-                ) {
-                    Text(text = "Close", fontWeight = FontWeight.Bold, color = AuthTokens.TextPrimary)
-                }
-            },
-            containerColor = Color.White
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AuthTokens.ScreenBg)
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = colors.screenBackground
     ) {
-        // Subtle pale-green decorative shapes in top-right and bottom-left
-        PaleGreenCurvedBackground(
-            showTopRight = true,
-            showBottomLeft = true
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -140,137 +109,48 @@ fun RegisterScreen(
                 .verticalScroll(scrollState),
             horizontalAlignment = Alignment.Start
         ) {
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // 1. Back button + Header
-            AuthScreenHeader(
-                title = "Create Partner Account",
-                subtitle = "Register to start accepting Payent marketplace delivery orders.",
-                onNavigateBack = onNavigateBack
-            )
+            // 1. Circular Back Button (Matching Image 3)
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(colors.cardBackground)
+                    .border(BorderStroke(1.5.dp, colors.borderSubtle), CircleShape)
+                    .clickable { onNavigateBack() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = "Back",
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 2. Field 1: Full Name
-            PartnerTextField(
-                value = uiState.fullName,
-                onValueChange = viewModel::onFullNameChanged,
-                placeholder = "Full Name",
-                leadingIcon = Icons.Outlined.Person,
-                errorMessage = uiState.fullNameError,
-                keyboardType = KeyboardType.Text,
-                imeAction = ImeAction.Next
+            // 2. Bold Title: "Create Account"
+            Text(
+                text = "Create Account",
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary,
+                letterSpacing = (-0.5).sp
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // 3. Field 2: Email Address
-            PartnerTextField(
-                value = uiState.email,
-                onValueChange = viewModel::onEmailChanged,
-                placeholder = "Email Address",
-                leadingIcon = Icons.Outlined.MailOutline,
-                errorMessage = uiState.emailError,
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next
+            // Subtitle emphasizing SMTP Email OTP Verification
+            Text(
+                text = "Enter your details to create an account. A 6-digit verification code will be sent to your email address via SMTP.",
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                color = colors.textSecondary
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // 4. Field 3: Mobile Number (+91 | Mobile Number)
-            PartnerPhoneTextField(
-                value = uiState.phoneNumber,
-                onValueChange = viewModel::onPhoneNumberChanged,
-                placeholder = "Mobile Number",
-                leadingIcon = Icons.Outlined.Phone,
-                errorMessage = uiState.phoneNumberError,
-                imeAction = ImeAction.Next
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // 5. Field 4: Password
-            PasswordTextField(
-                value = uiState.password,
-                onValueChange = viewModel::onPasswordChanged,
-                placeholder = "Password",
-                leadingIcon = Icons.Outlined.Lock,
-                isPasswordVisible = uiState.isPasswordVisible,
-                onToggleVisibility = viewModel::togglePasswordVisibility,
-                errorMessage = uiState.passwordError,
-                imeAction = ImeAction.Next
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // 6. Field 5: Confirm Password
-            PasswordTextField(
-                value = uiState.confirmPassword,
-                onValueChange = viewModel::onConfirmPasswordChanged,
-                placeholder = "Confirm Password",
-                leadingIcon = Icons.Outlined.Lock,
-                isPasswordVisible = uiState.isConfirmPasswordVisible,
-                onToggleVisibility = viewModel::toggleConfirmPasswordVisibility,
-                errorMessage = uiState.confirmPasswordError,
-                imeAction = ImeAction.Done,
-                onImeAction = { viewModel.register() }
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // 7. Password Guideline Indicator: "✓ 8+ characters"
-            val isMinLengthMet = uiState.password.length >= 8
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 2.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Check,
-                    contentDescription = null,
-                    tint = if (isMinLengthMet) AuthTokens.BrandGreen else Color(0xFF9CA3AF),
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "8+ characters",
-                    style = TextStyle(
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (isMinLengthMet) AuthTokens.BrandGreen else Color(0xFF6B7280)
-                    )
-                )
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // 8. Partner Benefits (Row of 3 equal chips)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PartnerBenefitChip(
-                    title = "Fast\nOnboarding",
-                    icon = Icons.Outlined.Bolt,
-                    iconTint = AuthTokens.BrandGreen,
-                    modifier = Modifier.weight(1f)
-                )
-
-                PartnerBenefitChip(
-                    title = "Secure\n& Trusted",
-                    icon = Icons.Outlined.Shield,
-                    iconTint = AuthTokens.TextPrimary,
-                    modifier = Modifier.weight(1f)
-                )
-
-                PartnerBenefitChip(
-                    title = "Flexible\nEarnings",
-                    icon = Icons.Outlined.LocationOn,
-                    iconTint = AuthTokens.TextPrimary,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // Global Error Banner (if any)
             AnimatedVisibility(
@@ -279,113 +159,151 @@ fun RegisterScreen(
                 exit = fadeOut()
             ) {
                 if (uiState.errorMessage != null) {
-                    Box(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFFEF2F2))
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .padding(bottom = 16.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(colors.accentErrorBg)
+                            .border(BorderStroke(1.dp, colors.accentErrorBorder), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Outlined.ErrorOutline,
-                                    contentDescription = null,
-                                    tint = Color(0xFFEF4444),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = uiState.errorMessage ?: "",
-                                    style = TextStyle(
-                                        fontSize = 12.5.sp,
-                                        color = Color(0xFFB91C1C)
-                                    )
-                                )
-                            }
-
-                            if (uiState.errorMessage?.contains("already exists", ignoreCase = true) == true) {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    TextButton(
-                                        onClick = { viewModel.sendOtpForExistingEmail(uiState.email) },
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text(
-                                            text = "Verify Email OTP →",
-                                            style = TextStyle(
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = AuthTokens.TextPrimary
-                                            )
-                                        )
-                                    }
-                                    TextButton(
-                                        onClick = onNavigateToLogin,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text(
-                                            text = "Sign In Instead →",
-                                            style = TextStyle(
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = AuthTokens.TextPrimary
-                                            )
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        Icon(
+                            imageVector = Icons.Outlined.ErrorOutline,
+                            contentDescription = null,
+                            tint = colors.accentError,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = uiState.errorMessage ?: "",
+                            fontSize = 13.sp,
+                            color = colors.accentError
+                        )
                     }
-                    Spacer(modifier = Modifier.height(14.dp))
                 }
             }
 
-            // 9. Primary Action: "Register & Verify Mobile →"
-            PrimaryBlackButton(
-                text = "Register & Verify Email",
-                onClick = { viewModel.register() },
-                isLoading = uiState.isLoading
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // 10. Legal Notice at the bottom
-            val annotatedLegalText = buildAnnotatedString {
-                append("By registering, you agree to the Payent Partner ")
-                withStyle(style = SpanStyle(fontWeight = FontWeight.Bold, color = AuthTokens.TextPrimary)) {
-                    append("Terms of Service")
-                }
-                append(" and ")
-                withStyle(style = SpanStyle(fontWeight = FontWeight.Bold, color = AuthTokens.TextPrimary)) {
-                    append("Privacy Policy")
-                }
-                append(".")
-            }
-
-            Text(
-                text = annotatedLegalText,
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    color = AuthTokens.TextSecondary,
-                    textAlign = TextAlign.Center
-                ),
+            // 3. Contained Card Surface with 5 Inputs & Button (Matching Image 3)
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        legalDialogTitle = "Payent Partner Terms & Privacy"
-                        legalDialogContent = "Payent Partner platform agreements ensure secure payouts, verified deliveries, and equipment handling guidelines."
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(colors.cardBackground)
+                    .border(BorderStroke(1.5.dp, colors.borderSubtle), RoundedCornerShape(24.dp))
+                    .padding(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    // Field 1: Username
+                    RegisterInputField(
+                        value = uiState.username.ifBlank { uiState.fullName },
+                        onValueChange = { input ->
+                            viewModel.onUsernameChanged(input)
+                            viewModel.onFullNameChanged(input)
+                        },
+                        placeholder = "Username",
+                        leadingIcon = Icons.Outlined.Person,
+                        keyboardType = KeyboardType.Text,
+                        imeAction = ImeAction.Next,
+                        isError = uiState.fullNameError != null,
+                        errorMessage = uiState.fullNameError
+                    )
+
+                    // Field 2: Email
+                    RegisterInputField(
+                        value = uiState.email,
+                        onValueChange = viewModel::onEmailChanged,
+                        placeholder = "Email",
+                        leadingIcon = Icons.Outlined.Email,
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next,
+                        isError = uiState.emailError != null,
+                        errorMessage = uiState.emailError
+                    )
+
+                    // Field 3: Phone Number
+                    RegisterInputField(
+                        value = uiState.phoneNumber,
+                        onValueChange = viewModel::onPhoneNumberChanged,
+                        placeholder = "Phone Number",
+                        leadingIcon = Icons.Outlined.Phone,
+                        keyboardType = KeyboardType.Phone,
+                        imeAction = ImeAction.Next,
+                        isError = uiState.phoneNumberError != null,
+                        errorMessage = uiState.phoneNumberError
+                    )
+
+                    // Field 4: Password
+                    RegisterInputField(
+                        value = uiState.password,
+                        onValueChange = viewModel::onPasswordChanged,
+                        placeholder = "Password",
+                        leadingIcon = Icons.Outlined.Lock,
+                        isPassword = true,
+                        isPasswordVisible = uiState.isPasswordVisible,
+                        onTogglePasswordVisibility = viewModel::togglePasswordVisibility,
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next,
+                        isError = uiState.passwordError != null,
+                        errorMessage = uiState.passwordError
+                    )
+
+                    // Field 5: Confirm Password
+                    RegisterInputField(
+                        value = uiState.confirmPassword,
+                        onValueChange = viewModel::onConfirmPasswordChanged,
+                        placeholder = "Confirm Password",
+                        leadingIcon = Icons.Outlined.Lock,
+                        isPassword = true,
+                        isPasswordVisible = uiState.isConfirmPasswordVisible,
+                        onTogglePasswordVisibility = viewModel::toggleConfirmPasswordVisibility,
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                        onImeAction = { viewModel.register() },
+                        isError = uiState.confirmPasswordError != null,
+                        errorMessage = uiState.confirmPasswordError
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    // Primary Action: "Create Account" (Dispatches SMTP Email OTP)
+                    Button(
+                        onClick = { viewModel.register() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primaryActionBg,
+                            contentColor = colors.primaryActionFg
+                        ),
+                        enabled = !uiState.isLoading
+                    ) {
+                        if (uiState.isLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                color = colors.primaryActionFg,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Text(
+                                text = "Create Account",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.primaryActionFg
+                            )
+                        }
                     }
-                    .padding(horizontal = 8.dp)
-            )
+                }
+            }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            // Already have an account row
+            // 4. Footer: "Already have an account? Sign In" (Matching Image 3)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -395,23 +313,129 @@ fun RegisterScreen(
             ) {
                 Text(
                     text = "Already have an account? ",
-                    style = TextStyle(
-                        fontSize = 13.5.sp,
-                        color = AuthTokens.TextSecondary
-                    )
+                    fontSize = 15.sp,
+                    color = colors.textSecondary
                 )
                 Text(
-                    text = "Sign In →",
-                    style = TextStyle(
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = AuthTokens.TextPrimary
-                    ),
+                    text = "Sign In",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
                     modifier = Modifier
                         .clickable(onClick = onNavigateToLogin)
                         .padding(vertical = 4.dp)
                 )
             }
+        }
+    }
+}
+
+/**
+ * Clean contained input field for Create Account screen.
+ */
+@Composable
+fun RegisterInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    leadingIcon: ImageVector,
+    modifier: Modifier = Modifier,
+    isPassword: Boolean = false,
+    isPasswordVisible: Boolean = false,
+    onTogglePasswordVisibility: (() -> Unit)? = null,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    imeAction: ImeAction = ImeAction.Default,
+    onImeAction: (() -> Unit)? = null,
+    isError: Boolean = false,
+    errorMessage: String? = null
+) {
+    val colors = LocalPayentColors.current
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(colors.screenBackground)
+                .border(
+                    BorderStroke(
+                        1.5.dp,
+                        if (isError) colors.error else colors.borderSubtle
+                    ),
+                    RoundedCornerShape(14.dp)
+                )
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier = Modifier.size(20.dp)
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.weight(1f),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = colors.textPrimary,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = keyboardType,
+                    imeAction = imeAction
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = { onImeAction?.invoke() },
+                    onNext = { onImeAction?.invoke() }
+                ),
+                visualTransformation = if (isPassword && !isPasswordVisible) {
+                    PasswordVisualTransformation()
+                } else {
+                    VisualTransformation.None
+                },
+                cursorBrush = SolidColor(colors.textPrimary),
+                singleLine = true,
+                decorationBox = { innerTextField ->
+                    if (value.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            fontSize = 15.sp,
+                            color = colors.textSecondary.copy(alpha = 0.7f)
+                        )
+                    }
+                    innerTextField()
+                }
+            )
+
+            if (isPassword && onTogglePasswordVisibility != null) {
+                IconButton(
+                    onClick = onTogglePasswordVisibility,
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isPasswordVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                        contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+                        tint = colors.textSecondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+
+        if (isError && !errorMessage.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = errorMessage,
+                fontSize = 12.sp,
+                color = colors.error,
+                modifier = Modifier.padding(start = 8.dp)
+            )
         }
     }
 }

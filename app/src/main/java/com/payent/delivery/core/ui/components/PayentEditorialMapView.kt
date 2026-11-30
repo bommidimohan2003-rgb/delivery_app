@@ -193,12 +193,12 @@ fun PayentEditorialMapView(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(12.dp)
-                    .shadow(3.dp, RoundedCornerShape(20.dp))
-                    .clip(RoundedCornerShape(20.dp))
+                    .shadow(1.dp, RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(Color.White)
-                    .border(1.dp, Color(0xFFE5E7EB), RoundedCornerShape(20.dp))
+                    .border(1.dp, Color(0xFFE5E7EB), RoundedCornerShape(10.dp))
                     .clickable { onViewRouteClick() }
-                    .padding(horizontal = 14.dp, vertical = 7.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -206,7 +206,7 @@ fun PayentEditorialMapView(
                         contentDescription = "View Route",
                         tint = Color(0xFF111111),
                         modifier = Modifier
-                            .size(13.dp)
+                            .size(14.dp)
                             .graphicsLayer(rotationZ = 45f)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -227,10 +227,10 @@ fun PayentEditorialMapView(
                     .align(Alignment.CenterEnd)
                     .padding(end = 12.dp)
                     .width(36.dp)
-                    .shadow(3.dp, RoundedCornerShape(18.dp))
-                    .clip(RoundedCornerShape(18.dp))
+                    .shadow(1.dp, RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(Color.White)
-                    .border(1.dp, Color(0xFFE5E7EB), RoundedCornerShape(18.dp)),
+                    .border(1.dp, Color(0xFFE5E7EB), RoundedCornerShape(10.dp)),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(

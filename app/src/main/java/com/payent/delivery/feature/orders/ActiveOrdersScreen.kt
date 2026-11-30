@@ -349,7 +349,7 @@ private fun ActiveOrderCardItem(
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .border(1.5.dp, textPrimary, CircleShape)
+                            .border(1.dp, textPrimary, CircleShape)
                     )
 
                     Spacer(modifier = Modifier.width(12.dp))
@@ -481,13 +481,13 @@ private fun ActiveOrderCardItem(
                         imageVector = Icons.Outlined.CalendarToday,
                         contentDescription = null,
                         tint = textMuted,
-                        modifier = Modifier.size(13.dp)
+                        modifier = Modifier.size(14.dp)
                     )
-                    Spacer(modifier = Modifier.width(5.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = compactSchedule,
                         style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
                         ),
                         color = textSecondary,
@@ -496,7 +496,7 @@ private fun ActiveOrderCardItem(
                     )
                 }
 
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
                 // Action Pill Button
                 val buttonText = when (order.status) {
@@ -509,10 +509,10 @@ private fun ActiveOrderCardItem(
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(Color.White)
                         .clickable(onClick = onClick)
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
@@ -522,7 +522,7 @@ private fun ActiveOrderCardItem(
                         Text(
                             text = buttonText,
                             style = MaterialTheme.typography.labelMedium.copy(
-                                fontSize = 12.5.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             color = Color.Black,
@@ -534,7 +534,7 @@ private fun ActiveOrderCardItem(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                             contentDescription = null,
                             tint = Color.Black,
-                            modifier = Modifier.size(13.dp)
+                            modifier = Modifier.size(12.dp)
                         )
                     }
                 }

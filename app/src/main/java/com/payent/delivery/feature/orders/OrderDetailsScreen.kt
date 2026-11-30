@@ -268,7 +268,7 @@ fun OrderDetailsScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .background(Color(0xFFF3F4F6))
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -361,12 +361,12 @@ fun OrderDetailsScreen(
 
                             Spacer(modifier = Modifier.height(6.dp))
 
-                            // "Rent & Ride" pill tag
+                            // "Rent & Ride" tag
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .background(Color(0xFFF3F4F6))
-                                    .padding(horizontal = 10.dp, vertical = 3.dp)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Text(
                                     text = "Rent & Ride",

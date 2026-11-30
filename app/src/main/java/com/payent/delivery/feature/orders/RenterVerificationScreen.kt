@@ -297,8 +297,8 @@ fun RenterVerificationScreen(
                             onClick = onNavigateBack,
                             modifier = Modifier
                                 .size(40.dp)
-                                .shadow(3.dp, RoundedCornerShape(20.dp))
-                                .clip(RoundedCornerShape(20.dp))
+                                .shadow(1.dp, CircleShape)
+                                .clip(CircleShape)
                                 .background(Color.White)
                         ) {
                             Icon(
@@ -579,7 +579,7 @@ fun RenterVerificationScreen(
                                         color = Color.White
                                     )
                                 )
-                                Spacer(modifier = Modifier.height(3.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = if (isOtpVerified) "Customer OTP verified ✓" else "Send OTP to customer's registered mobile number.",
                                     style = MaterialTheme.typography.bodySmall.copy(
@@ -606,7 +606,7 @@ fun RenterVerificationScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(Color(0xFF111111))
                             .clickable {
                                 if (!isOtpVerified) {
@@ -650,7 +650,7 @@ fun RenterVerificationScreen(
                                         color = Color.White
                                     )
                                 )
-                                Spacer(modifier = Modifier.height(3.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = if (isPinVerified) "Customer secret PIN verified ✓" else "Send request to customer on Payent app for secret PIN.",
                                     style = MaterialTheme.typography.bodySmall.copy(

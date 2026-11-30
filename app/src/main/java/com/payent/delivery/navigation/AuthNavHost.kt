@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import com.payent.delivery.core.AppContainer
 import com.payent.delivery.feature.auth.AuthViewModel
 import com.payent.delivery.feature.auth.LoginScreen
+import com.payent.delivery.feature.auth.MpinSetupScreen
 import com.payent.delivery.feature.auth.OtpVerifyScreen
 import com.payent.delivery.feature.auth.RegisterScreen
 import com.payent.delivery.feature.auth.SetupPasswordScreen
@@ -93,6 +94,19 @@ fun AuthNavHost(
                 },
                 onNavigateToSetupPassword = {
                     navController.navigate(Screen.SetupPassword.route)
+                },
+                onNavigateToMpinSetup = {
+                    navController.navigate(Screen.MpinSetup.route)
+                }
+            )
+        }
+
+        composable(Screen.MpinSetup.route) {
+            MpinSetupScreen(
+                viewModel = authViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onMpinSetupComplete = {
+                    navController.popBackStack()
                 }
             )
         }

@@ -166,12 +166,12 @@ fun SetupPasswordScreen(
                         Text(
                             text = uiState.infoMessage ?: "",
                             style = TextStyle(
-                                fontSize = 12.5.sp,
+                                fontSize = 12.sp,
                                 color = palette.textPrimary
                             )
                         )
                     }
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
 
@@ -186,7 +186,7 @@ fun SetupPasswordScreen(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(palette.errorBg)
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -199,12 +199,12 @@ fun SetupPasswordScreen(
                         Text(
                             text = uiState.errorMessage ?: "",
                             style = TextStyle(
-                                fontSize = 12.5.sp,
+                                fontSize = 12.sp,
                                 color = palette.errorText
                             )
                         )
                     }
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
 
@@ -226,14 +226,14 @@ fun SetupPasswordScreen(
                 Text(
                     text = "Already have your password configured? ",
                     style = TextStyle(
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                         color = palette.textSecondary
                     )
                 )
                 Text(
                     text = "Sign In →",
                     style = TextStyle(
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = palette.textPrimary
                     ),

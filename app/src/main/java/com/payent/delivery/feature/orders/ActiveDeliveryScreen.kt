@@ -312,15 +312,15 @@ private fun ActiveDeliveryContentView(
                 // Authoritative Status Pill
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(if (isDark) Color(0xFF1E293B) else Color(0xFFF1F5F9))
-                        .border(1.dp, borderColor, RoundedCornerShape(20.dp))
+                        .border(1.dp, borderColor, RoundedCornerShape(8.dp))
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = delivery.status.replace("_", " "),
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         ),
                         color = if (delivery.status == "DELIVERED") Color(0xFF16A34A) else textPrimary
@@ -339,7 +339,7 @@ private fun ActiveDeliveryContentView(
         }
     }
 
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(16.dp))
 
     // 2. Pickup Location Card (Real vendor / lender details)
     Box(
@@ -387,7 +387,7 @@ private fun ActiveDeliveryContentView(
                         imageVector = Icons.Outlined.Phone,
                         contentDescription = null,
                         tint = textSecondary,
-                        modifier = Modifier.size(15.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
@@ -480,7 +480,7 @@ private fun ActiveDeliveryContentView(
                         imageVector = Icons.Outlined.Phone,
                         contentDescription = null,
                         tint = textSecondary,
-                        modifier = Modifier.size(15.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
@@ -502,7 +502,7 @@ private fun ActiveDeliveryContentView(
     Text(
         text = "Available Progression Steps",
         style = MaterialTheme.typography.labelSmall.copy(
-            fontSize = 11.5.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold
         ),
         color = textSecondary
@@ -571,7 +571,7 @@ private fun ActiveDeliveryContentView(
                         Text(
                             text = formatStepActionTitle(step),
                             style = MaterialTheme.typography.titleMedium.copy(
-                                fontSize = 14.5.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             color = when {
@@ -616,7 +616,7 @@ private fun EmptyActiveDeliveryView(
             )
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = "No active delivery",
@@ -632,7 +632,7 @@ private fun EmptyActiveDeliveryView(
 
         Text(
             text = "You currently have no in-progress delivery assignments. When an offer is accepted, live tracking and steps appear here.",
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
             color = colors.textSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp)

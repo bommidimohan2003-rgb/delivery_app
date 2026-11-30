@@ -212,7 +212,7 @@ fun EditProfileScreen(
                             imageVector = Icons.Outlined.PhotoCamera,
                             contentDescription = "Change Photo",
                             tint = Color.White,
-                            modifier = Modifier.size(15.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
@@ -332,7 +332,7 @@ fun EditProfileScreen(
                     Text(
                         text = "Save Changes",
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 15.5.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         ),
                         color = Color.White
@@ -432,7 +432,7 @@ private fun EditorialInputField(
                         onValueChange = onValueChange,
                         enabled = enabled,
                         textStyle = TextStyle(
-                            fontSize = 14.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (enabled) textPrimary else textPrimary.copy(alpha = 0.6f)
                         ),
@@ -447,7 +447,7 @@ private fun EditorialInputField(
                                 Text(
                                     text = placeholder,
                                     style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontSize = 14.5.sp,
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Normal
                                     ),
                                     color = textSecondary.copy(alpha = 0.6f)
@@ -477,7 +477,7 @@ private fun EditorialInputField(
             Text(
                 text = errorMessage,
                 style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 11.5.sp
+                    fontSize = 12.sp
                 ),
                 color = Color(0xFFEF4444),
                 modifier = Modifier.padding(start = 12.dp)

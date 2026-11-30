@@ -206,7 +206,7 @@ fun EarningsScreen(
                             modifier = Modifier.wrapContentSize()
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.5.dp),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
@@ -214,7 +214,7 @@ fun EarningsScreen(
                                     imageVector = Icons.AutoMirrored.Outlined.TrendingUp,
                                     contentDescription = null,
                                     tint = accentGreen,
-                                    modifier = Modifier.size(11.dp)
+                                    modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
@@ -238,7 +238,7 @@ fun EarningsScreen(
                         text = formatRupees(uiState.periodEarningsRupees),
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontSize = 32.sp,
-                            fontWeight = FontWeight.Black
+                            fontWeight = FontWeight.Bold
                         ),
                         color = textPrimary,
                         maxLines = 1,
@@ -265,14 +265,14 @@ fun EarningsScreen(
                             Text(
                                 text = "Completed Deliveries",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.5.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium
                                 ),
                                 color = textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.height(3.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "${uiState.completedDeliveriesCount}",
                                 style = MaterialTheme.typography.titleMedium.copy(
@@ -291,14 +291,14 @@ fun EarningsScreen(
                             Text(
                                 text = "Transactions",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.5.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium
                                 ),
                                 color = textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.height(3.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "${uiState.transactionCount}",
                                 style = MaterialTheme.typography.titleMedium.copy(
@@ -321,14 +321,14 @@ fun EarningsScreen(
                                     EarningsTimeRange.MONTHLY -> "Average Weekly"
                                 },
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.5.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium
                                 ),
                                 color = textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.height(3.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = formatRupees(uiState.averageMetricRupees),
                                 style = MaterialTheme.typography.titleMedium.copy(
@@ -491,7 +491,7 @@ private fun EarningsTabItem(
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall.copy(
-                fontSize = 13.5.sp,
+                fontSize = 14.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
             ),
             color = if (isSelected) Color.White else textSecondary
@@ -811,7 +811,7 @@ private fun DailyOrderDetailCard(
                     Text(
                         text = order.orderNumber,
                         style = MaterialTheme.typography.titleSmall.copy(
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         ),
                         color = textPrimary,
@@ -821,7 +821,7 @@ private fun DailyOrderDetailCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "• Delivered at ${order.completedTimeText}",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -849,7 +849,7 @@ private fun DailyOrderDetailCard(
                     imageVector = Icons.Outlined.LocationOn,
                     contentDescription = null,
                     tint = textSecondary,
-                    modifier = Modifier.size(13.dp)
+                    modifier = Modifier.size(12.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
@@ -973,12 +973,12 @@ private fun CompletedOrderItemCard(
                                 imageVector = Icons.Outlined.Schedule,
                                 contentDescription = null,
                                 tint = textSecondary,
-                                modifier = Modifier.size(11.dp)
+                                modifier = Modifier.size(12.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = order.completedTimeText,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                 color = textSecondary,
                                 maxLines = 1,
                                 softWrap = false
@@ -1013,7 +1013,7 @@ private fun CompletedOrderItemCard(
                         Text(
                             text = order.statusText,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 9.5.sp,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             color = accentGreen,
@@ -1330,9 +1330,9 @@ private fun WeeklyDayRowItem(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = day.dayOfWeek.take(2).uppercase(),
+                        text = day.dayOfWeek.take(2).lowercase().replaceFirstChar { it.uppercase() },
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         ),
                         color = if (isSelected) Color.White else textPrimary,
@@ -1347,7 +1347,7 @@ private fun WeeklyDayRowItem(
                     Text(
                         text = "${day.dayOfWeek}, ${day.dayOfMonth}",
                         style = MaterialTheme.typography.titleSmall.copy(
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         ),
                         color = textPrimary,
@@ -1357,7 +1357,7 @@ private fun WeeklyDayRowItem(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = if (day.completedDeliveriesCount > 0) "${day.completedDeliveriesCount} deliveries completed" else "Rest day (0 deliveries)",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1374,7 +1374,7 @@ private fun WeeklyDayRowItem(
                 Text(
                     text = formatRupees(day.totalEarningsRupees),
                     style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 14.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = if (day.totalEarningsRupees > 0) accentGreen else textSecondary,
@@ -1661,7 +1661,7 @@ private fun SelectedWeekTooltipCard(
                     Text(
                         text = week.dateRangeText,
                         style = MaterialTheme.typography.titleSmall.copy(
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         ),
                         color = textPrimary,
@@ -1671,7 +1671,7 @@ private fun SelectedWeekTooltipCard(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "${week.completedDeliveriesCount} completed deliveries",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1755,7 +1755,7 @@ private fun MonthlyWeekRowItem(
                     Text(
                         text = week.dateRangeText,
                         style = MaterialTheme.typography.titleSmall.copy(
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         ),
                         color = textPrimary,
@@ -1765,7 +1765,7 @@ private fun MonthlyWeekRowItem(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "${week.completedDeliveriesCount} completed deliveries",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1782,7 +1782,7 @@ private fun MonthlyWeekRowItem(
                 Text(
                     text = formatRupees(week.totalEarningsRupees),
                     style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 14.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = if (week.totalEarningsRupees > 0) accentGreen else textSecondary,

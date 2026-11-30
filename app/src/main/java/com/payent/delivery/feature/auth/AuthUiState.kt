@@ -10,6 +10,7 @@ data class AuthUiState(
 
     // Registration Fields
     val fullName: String = "",
+    val username: String = "",
     val email: String = "",
     val phoneNumber: String = "",
     val vehicleType: String = "MOTORCYCLE",
@@ -18,6 +19,16 @@ data class AuthUiState(
     val confirmPassword: String = "",
     val isPasswordVisible: Boolean = false,
     val isConfirmPasswordVisible: Boolean = false,
+
+    // MPIN Fields & State (Mobile + MPIN Quick Login & Setup)
+    val mobileNumberForMpin: String = "",
+    val mobileNumberForMpinError: String? = null,
+    val mpin: String = "",
+    val mpinConfirm: String = "",
+    val mpinError: String? = null,
+    val isMpinMasked: Boolean = true,
+    val isMpinLoginSuccess: Boolean = false,
+    val isMpinSetupSuccess: Boolean = false,
 
     // Password Setup Fields (Post-KYC Approval Flow)
     val setupToken: String = "",
@@ -52,6 +63,7 @@ data class AuthUiState(
 
     // Registration Success
     val isRegistrationSuccess: Boolean = false,
+    val isRegisteredSuccess: Boolean = false,
     val registeredPartnerId: String? = null,
 
     // General Screen State

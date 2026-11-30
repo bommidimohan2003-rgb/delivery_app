@@ -19,6 +19,7 @@ val OrderStatus.isActive: Boolean
     get() = this !in setOf(
         OrderStatus.AVAILABLE,
         OrderStatus.DELIVERED,
+        OrderStatus.DELIVERY_DEMO_COMPLETED,
         OrderStatus.CANCELLED,
         OrderStatus.PICKUP_FAILED,
         OrderStatus.DELIVERY_FAILED
@@ -36,11 +37,12 @@ val OrderStatus.isAvailable: Boolean
 fun OrderStatus.toDisplayLabel(): String = when (this) {
     OrderStatus.AVAILABLE -> "AVAILABLE"
     OrderStatus.ASSIGNED, OrderStatus.ACCEPTED -> "ASSIGNED"
-    OrderStatus.LENDER_REACHED -> "ARRIVED AT LENDER"
-    OrderStatus.ITEM_VERIFIED -> "ITEM VERIFIED"
-    OrderStatus.OUT_FOR_DELIVERY -> "OUT FOR DELIVERY"
-    OrderStatus.CUSTOMER_REACHED -> "ARRIVED AT CUSTOMER"
-    OrderStatus.DELIVERED -> "DELIVERED"
+    OrderStatus.JOURNEY_STARTED, OrderStatus.LENDER_REACHED, OrderStatus.ARRIVED_AT_VENDOR -> "ARRIVED AT LENDER"
+    OrderStatus.VENDOR_PIN_SIMULATED, OrderStatus.ITEM_VERIFIED -> "ITEM VERIFIED"
+    OrderStatus.PICKUP_COMPLETED, OrderStatus.DEMO_PICKUP_COMPLETED -> "PICKUP COMPLETED"
+    OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERY_JOURNEY_STARTED -> "OUT FOR DELIVERY"
+    OrderStatus.ARRIVED_AT_RENTER, OrderStatus.CUSTOMER_REACHED -> "ARRIVED AT CUSTOMER"
+    OrderStatus.DELIVERED, OrderStatus.DELIVERY_DEMO_COMPLETED -> "DELIVERED"
     OrderStatus.PICKUP_FAILED -> "PICKUP FAILED"
     OrderStatus.DELIVERY_FAILED -> "DELIVERY FAILED"
     OrderStatus.CANCELLED -> "CANCELLED"

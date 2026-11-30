@@ -163,8 +163,8 @@ fun NotificationsScreen(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(38.dp)
-                            .clip(RoundedCornerShape(19.dp))
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(8.dp))
                             .background(
                                 if (isSelected) {
                                     if (isDark) Color.White else Color.Black
@@ -438,17 +438,17 @@ private fun NotificationRow(
                     Text(
                         text = item.relativeTime,
                         style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.5.sp
+                            fontSize = 12.sp
                         ),
                         color = textSecondary
                     )
 
                     // Blue Unread Indicator Dot
                     if (!item.isRead) {
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
-                                .size(7.dp)
+                                .size(8.dp)
                                 .clip(CircleShape)
                                 .background(Color(0xFF2563EB))
                         )

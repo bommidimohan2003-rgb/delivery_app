@@ -214,7 +214,7 @@ fun HelpSupportScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(tabInactiveBg)
                     .padding(4.dp)
             ) {
@@ -223,8 +223,8 @@ fun HelpSupportScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
-                        .clip(RoundedCornerShape(19.dp))
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(8.dp))
                         .background(
                             if (isTicketsSelected) {
                                 if (isDark) Color.White else Color.Black
@@ -250,8 +250,8 @@ fun HelpSupportScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
-                        .clip(RoundedCornerShape(19.dp))
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(8.dp))
                         .background(
                             if (isFaqSelected) {
                                 if (isDark) Color.White else Color.Black
@@ -353,7 +353,7 @@ fun HelpSupportScreen(
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = { viewModel.onSearchQueryChanged(it) },
-                    placeholder = { Text("Search help topics...", fontSize = 13.5.sp) },
+                    placeholder = { Text("Search help topics", fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Search,
@@ -363,7 +363,7 @@ fun HelpSupportScreen(
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = cardBg,
                         unfocusedContainerColor = cardBg,
@@ -456,7 +456,7 @@ private fun SupportTicketCard(
                 Text(
                     text = ticket.reference,
                     style = MaterialTheme.typography.labelMedium.copy(
-                        fontSize = 12.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     ),
                     color = textSecondary
@@ -465,9 +465,9 @@ private fun SupportTicketCard(
                 // Status Pill Badge
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(statusBg)
-                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -487,7 +487,7 @@ private fun SupportTicketCard(
             Text(
                 text = ticket.createdDateText,
                 style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 11.5.sp
+                    fontSize = 12.sp
                 ),
                 color = textSecondary.copy(alpha = 0.8f)
             )
@@ -503,7 +503,7 @@ private fun SupportTicketCard(
                 Text(
                     text = ticket.subject,
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 14.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = textPrimary,
@@ -520,7 +520,7 @@ private fun SupportTicketCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             // Row 4: Description
             Text(
@@ -552,11 +552,11 @@ private fun EditorialFaqCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(14.dp))
+            .border(1.dp, cardBorder, RoundedCornerShape(16.dp))
             .clickable(onClick = onToggle)
-            .padding(14.dp)
+            .padding(16.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -567,7 +567,7 @@ private fun EditorialFaqCard(
                 Text(
                     text = faq.question,
                     style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = textPrimary,

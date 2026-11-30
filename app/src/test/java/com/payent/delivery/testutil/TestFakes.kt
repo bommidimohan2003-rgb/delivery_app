@@ -70,10 +70,10 @@ open class FakeAuthRepository(
     override suspend fun resetPassword(resetToken: String, newPassword: String): NetworkResult<Boolean> =
         NetworkResult.Success(true)
 
-    override suspend fun sendEmailOtp(email: String): NetworkResult<String?> =
+    fun sendEmailOtp(email: String): NetworkResult<String?> =
         NetworkResult.Success("123456")
 
-    override suspend fun verifyEmailOtp(email: String, otp: String): NetworkResult<Boolean> =
+    fun verifyEmailOtp(email: String, otp: String): NetworkResult<Boolean> =
         NetworkResult.Success(true)
 
     override suspend fun refreshToken(): NetworkResult<Boolean> =

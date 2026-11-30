@@ -240,6 +240,10 @@ class ProfileViewModel(
         }
     }
 
+    fun submitKycForDemo() {
+        submitKycDocuments()
+    }
+
     fun submitKycDocuments() {
         val state = _uiState.value
         val unselectedDocs = state.kycDocuments.filter { it.selectedUri.isNullOrBlank() }
@@ -255,7 +259,7 @@ class ProfileViewModel(
         }
 
         val submittedList = state.kycDocuments.map { doc ->
-            doc.copy(status = KycDocumentStatus.SELECTED_LOCALLY)
+            doc.copy(status = KycDocumentStatus.UNDER_REVIEW)
         }
 
         val now = java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.US).format(java.util.Date())
@@ -263,7 +267,7 @@ class ProfileViewModel(
             doc.title + (doc.selectedFileName?.let { " ($it)" } ?: "")
         }
 
-        val targetStatus = KycStatus.DOCUMENTS_SUBMITTED
+        val targetStatus = KycStatus.SUBMITTED
         val updatedPartner = state.partner?.copy(
             kycStatus = targetStatus,
             kycSubmissionDate = now,
@@ -274,7 +278,7 @@ class ProfileViewModel(
             it.copy(
                 partner = updatedPartner,
                 kycDocuments = submittedList,
-                kycOverallStatus = KycDocumentStatus.SELECTED_LOCALLY,
+                kycOverallStatus = KycDocumentStatus.UNDER_REVIEW,
                 kycSubmissionDate = now,
                 submittedDocuments = docNames,
                 kycValidationMessage = null,

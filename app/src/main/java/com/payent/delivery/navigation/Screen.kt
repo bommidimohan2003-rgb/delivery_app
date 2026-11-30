@@ -20,6 +20,7 @@ sealed class Screen(
     data object Login : Screen(route = "login", title = "Sign In")
     data object SetupPassword : Screen(route = "setup_password", title = "Setup Password")
     data object ForgotPassword : Screen(route = "forgot_password", title = "Forgot Password")
+    data object MpinSetup : Screen(route = "mpin_setup", title = "Set up MPIN")
 
     // Profile & KYC Sub-Routes
     data object EditProfile : Screen(route = "edit_profile", title = "Edit Profile")
