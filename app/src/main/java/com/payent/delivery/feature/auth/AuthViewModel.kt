@@ -227,7 +227,7 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Unable to connect to Payent server at http://10.0.2.2:8000. Please ensure the backend is running."
+                            errorMessage = "Unable to connect to Payent server at http://10.0.2.2:8001. Please ensure the backend is running."
                         )
                     }
                 }

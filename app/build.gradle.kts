@@ -20,7 +20,7 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
-    val debugBaseUrl: String = (project.findProperty("PAYENT_API_BASE_URL_DEBUG") as? String)?.takeIf { it.isNotBlank() } ?: "http://10.0.2.2:8000/"
+    val debugBaseUrl: String = (project.findProperty("PAYENT_API_BASE_URL_DEBUG") as? String)?.takeIf { it.isNotBlank() } ?: "http://10.0.2.2:8001/"
     val stagingBaseUrl: String = (project.findProperty("PAYENT_API_BASE_URL_STAGING") as? String)?.takeIf { it.isNotBlank() } ?: ""
     val releaseBaseUrl: String = (project.findProperty("PAYENT_API_BASE_URL_RELEASE") as? String)?.takeIf { it.isNotBlank() } ?: ""
 
