@@ -16,20 +16,10 @@ import com.payent.delivery.feature.home.HomeScreen
 import com.payent.delivery.feature.home.HomeViewModel
 import com.payent.delivery.feature.notifications.NotificationsScreen
 import com.payent.delivery.feature.notifications.NotificationsViewModel
-import com.payent.delivery.feature.orders.ActiveOrdersScreen
-import com.payent.delivery.feature.orders.DeliveryResultScreen
-import com.payent.delivery.feature.orders.DeliveryScreen
-import com.payent.delivery.feature.orders.OrderDetailsScreen
+import com.payent.delivery.feature.orders.ActiveDeliveryScreen
 import com.payent.delivery.feature.orders.OrderTab
 import com.payent.delivery.feature.orders.OrdersScreen
 import com.payent.delivery.feature.orders.OrdersViewModel
-import com.payent.delivery.feature.orders.PickupResultScreen
-import com.payent.delivery.feature.orders.PickupScreen
-import com.payent.delivery.feature.orders.ProductInspectionScreen
-import com.payent.delivery.feature.orders.RenterPinScreen
-import com.payent.delivery.feature.orders.RenterVerificationScreen
-import com.payent.delivery.feature.orders.ReportProblemScreen
-import com.payent.delivery.feature.orders.VendorHandoverScreen
 import com.payent.delivery.feature.profile.EditProfileScreen
 import com.payent.delivery.feature.profile.KycScreen
 import com.payent.delivery.feature.profile.ProfileScreen
@@ -72,7 +62,11 @@ fun PayentNavHost(
         )
     )
 
-    val sharedSupportViewModel: SupportViewModel = viewModel()
+    val sharedSupportViewModel: SupportViewModel = viewModel(
+        factory = SupportViewModel.Factory(
+            deliveryApiService = appContainer.deliveryApiService
+        )
+    )
     val sharedNotificationsViewModel: NotificationsViewModel = viewModel()
 
     NavHost(
@@ -111,15 +105,6 @@ fun PayentNavHost(
                     sharedOrdersViewModel.openOrderDetails(order)
                     sharedOrdersViewModel.requestAcceptOrder(order)
                     navController.navigate(Screen.OrderDetails.route)
-                },
-                onNavigateToEarnings = {
-                    navController.navigate(Screen.Earnings.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
                 },
                 onNavigateToProfile = {
                     navController.navigate(Screen.Profile.route) {
@@ -240,13 +225,9 @@ fun PayentNavHost(
         }
 
         composable(Screen.ActiveOrders.route) {
-            ActiveOrdersScreen(
+            ActiveDeliveryScreen(
                 viewModel = sharedOrdersViewModel,
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateToOrderDetails = { order ->
-                    sharedOrdersViewModel.openOrderDetails(order)
-                    navController.navigate(Screen.OrderDetails.route)
-                },
                 onNavigateToOrders = {
                     navController.navigate(Screen.Orders.route) {
                         popUpTo(navController.graph.findStartDestination().id) {
@@ -255,133 +236,21 @@ fun PayentNavHost(
                         launchSingleTop = true
                         restoreState = true
                     }
-                },
-                onNavigateToHelp = {
-                    sharedSupportViewModel.setPageScope(SupportCategory.ORDERS)
-                    navController.navigate(Screen.HelpSupport.route)
                 }
             )
         }
 
         composable(Screen.OrderDetails.route) {
-            OrderDetailsScreen(
+            ActiveDeliveryScreen(
                 viewModel = sharedOrdersViewModel,
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateToPickupMap = { navController.navigate(Screen.PickupMap.route) }
-            )
-        }
-
-        composable(Screen.PickupMap.route) {
-            PickupScreen(
-                viewModel = sharedOrdersViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToHandover = { navController.navigate(Screen.VendorHandover.route) },
-                onNavigateToHelp = {
-                    sharedSupportViewModel.setPageScope(SupportCategory.PICKUP)
-                    navController.navigate(Screen.HelpSupport.route)
-                }
-            )
-        }
-
-        composable(Screen.VendorHandover.route) {
-            VendorHandoverScreen(
-                viewModel = sharedOrdersViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToResult = { navController.navigate(Screen.PickupResult.route) },
-                onNavigateToHelp = {
-                    sharedSupportViewModel.setPageScope(SupportCategory.PICKUP)
-                    navController.navigate(Screen.HelpSupport.route)
-                }
-            )
-        }
-
-        composable(Screen.PickupResult.route) {
-            PickupResultScreen(
-                viewModel = sharedOrdersViewModel,
                 onNavigateToOrders = {
                     navController.navigate(Screen.Orders.route) {
                         popUpTo(navController.graph.findStartDestination().id) {
-                            inclusive = false
+                            saveState = true
                         }
                         launchSingleTop = true
-                    }
-                },
-                onNavigateToDelivery = {
-                    navController.navigate(Screen.DeliveryMap.route)
-                }
-            )
-        }
-
-        composable(Screen.DeliveryMap.route) {
-            DeliveryScreen(
-                viewModel = sharedOrdersViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToRenterVerification = { navController.navigate(Screen.RenterVerification.route) },
-                onNavigateToHelp = {
-                    sharedSupportViewModel.setPageScope(SupportCategory.DELIVERY)
-                    navController.navigate(Screen.HelpSupport.route)
-                }
-            )
-        }
-
-        composable(Screen.RenterVerification.route) {
-            RenterVerificationScreen(
-                viewModel = sharedOrdersViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToResult = { navController.navigate(Screen.DeliveryResult.route) },
-                onNavigateToInspection = { navController.navigate(Screen.ProductInspection.route) },
-                onNavigateToHelp = {
-                    sharedSupportViewModel.setPageScope(SupportCategory.DELIVERY)
-                    navController.navigate(Screen.HelpSupport.route)
-                }
-            )
-        }
-
-        composable(Screen.ProductInspection.route) {
-            ProductInspectionScreen(
-                viewModel = sharedOrdersViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToReportProblem = { navController.navigate(Screen.ReportProblem.route) },
-                onNavigateToPin = { navController.navigate(Screen.RenterPin.route) }
-            )
-        }
-
-        composable(Screen.ReportProblem.route) {
-            ReportProblemScreen(
-                viewModel = sharedOrdersViewModel,
-                onNavigateBack = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.RenterPin.route) {
-            RenterPinScreen(
-                viewModel = sharedOrdersViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToResult = { navController.navigate(Screen.DeliveryResult.route) },
-                onNavigateToHelp = {
-                    sharedSupportViewModel.setPageScope(SupportCategory.DELIVERY)
-                    navController.navigate(Screen.HelpSupport.route)
-                }
-            )
-        }
-
-        composable(Screen.DeliveryResult.route) {
-            DeliveryResultScreen(
-                viewModel = sharedOrdersViewModel,
-                onNavigateToHome = {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Home.route) {
-                            inclusive = false
-                        }
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToOrders = {
-                    navController.navigate(Screen.Orders.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            inclusive = false
-                        }
-                        launchSingleTop = true
+                        restoreState = true
                     }
                 }
             )
@@ -421,15 +290,6 @@ fun PayentNavHost(
                 onNavigateToOrders = {
                     sharedOrdersViewModel.selectTab(OrderTab.AVAILABLE)
                     navController.navigate(Screen.Orders.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                onNavigateToEarnings = {
-                    navController.navigate(Screen.Earnings.route) {
                         popUpTo(navController.graph.findStartDestination().id) {
                             saveState = true
                         }

@@ -31,30 +31,14 @@ class ProfileViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     private val testPartner = DeliveryPartner(
-        id = "demo_partner",
-        name = "Demo Partner",
+        id = "p_101",
+        name = "Test Partner",
         phoneNumber = "+1234567890",
-        email = "demo@example.com",
+        email = "test@example.com",
         kycStatus = KycStatus.NOT_STARTED
     )
 
-    private val fakeAuthRepository = object : AuthRepository {
-        override val authStateFlow: Flow<AuthState> = MutableStateFlow(
-            AuthState.Authenticated(
-                partnerId = "demo_partner",
-                name = "Demo Partner",
-                phoneNumber = "+1234567890"
-            )
-        )
-        override suspend fun register(fullName: String, email: String, phoneNumber: String, password: String) =
-            NetworkResult.Success(AuthResponseDto("1", fullName))
-        override suspend fun login(email: String, password: String) = NetworkResult.Success(testPartner)
-        override suspend fun startDemoLogin() = NetworkResult.Success(testPartner)
-        override suspend fun requestOtp(phoneNumber: String) = NetworkResult.Success(true)
-        override suspend fun verifyOtp(phoneNumber: String, otp: String) = NetworkResult.Success(testPartner)
-        override suspend fun getPartnerProfile() = NetworkResult.Success(testPartner)
-        override suspend fun logout() = NetworkResult.Success(true)
-    }
+    private val fakeAuthRepository = object : com.payent.delivery.testutil.FakeAuthRepository(testPartner) {}
 
     @Before
     fun setUp() {
@@ -67,47 +51,44 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun editProfileValidation_failsWhenEmpty() = runTest {
+    fun editProfileValidation_failsWhenPhoneInvalid() = runTest {
         val viewModel = ProfileViewModel(fakeAuthRepository)
+        viewModel.initEditProfileForm()
 
-        viewModel.onEditNameChanged("")
-        viewModel.onEditEmailChanged("invalid-email")
         viewModel.onEditPhoneChanged("123")
-
         val result = viewModel.saveProfileChanges()
 
         assertFalse(result)
-        assertNotNull(viewModel.uiState.value.editNameError)
-        assertNotNull(viewModel.uiState.value.editEmailError)
         assertNotNull(viewModel.uiState.value.editPhoneError)
     }
 
     @Test
     fun saveProfileChanges_updatesLocallyWhenValid() = runTest {
         val viewModel = ProfileViewModel(fakeAuthRepository)
+        viewModel.initEditProfileForm()
 
-        viewModel.onEditNameChanged("Jane Partner")
-        viewModel.onEditEmailChanged("jane@example.com")
         viewModel.onEditPhoneChanged("+12345678901")
+        viewModel.onEditVehicleRegNumberChanged("KA01AB1234")
 
         val result = viewModel.saveProfileChanges()
 
         assertTrue(result)
-        assertEquals("Jane Partner", viewModel.uiState.value.partner?.name)
+        assertEquals("+12345678901", viewModel.uiState.value.partner?.phoneNumber)
+        assertEquals("KA01AB1234", viewModel.uiState.value.partner?.vehicleRegistrationNumber)
         assertNotNull(viewModel.uiState.value.isProfileSaveSuccessMessage)
     }
 
     @Test
-    fun kycDocumentSelection_andDemoSubmission() = runTest {
+    fun kycDocumentSelection_andSubmission() = runTest {
         val viewModel = ProfileViewModel(fakeAuthRepository)
 
         viewModel.selectKycDocument(KycDocumentType.DRIVING_LICENCE, "content://uri_dl", "dl.jpg")
         viewModel.selectKycDocument(KycDocumentType.AADHAAR_CARD, "content://uri_aadhaar", "aadhaar.jpg")
         viewModel.selectKycDocument(KycDocumentType.BANK_PASSBOOK, "content://uri_passbook", "passbook.jpg")
 
-        viewModel.submitKycForDemo()
+        viewModel.submitKycDocuments()
 
-        assertEquals(KycDocumentStatus.SUBMITTED_DEMO, viewModel.uiState.value.kycOverallStatus)
-        assertEquals(KycStatus.SUBMITTED_DEMO, viewModel.uiState.value.partner?.kycStatus)
+        assertEquals(KycDocumentStatus.UNDER_REVIEW, viewModel.uiState.value.kycOverallStatus)
+        assertEquals(KycStatus.SUBMITTED, viewModel.uiState.value.partner?.kycStatus)
     }
 }

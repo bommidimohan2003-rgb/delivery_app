@@ -28,8 +28,7 @@ import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MailOutline
-import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -65,7 +64,8 @@ fun LoginScreen(
     viewModel: AuthViewModel,
     onNavigateBack: () -> Unit,
     onNavigateToRegister: () -> Unit,
-    onNavigateToOtpVerify: () -> Unit = {}
+    onNavigateToOtpVerify: () -> Unit = {},
+    onNavigateToSetupPassword: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
@@ -149,7 +149,7 @@ fun LoginScreen(
 
             // 2. Delivery Partner ID Input Card
             PartnerTextField(
-                value = if (uiState.partnerId.isNotBlank()) uiState.partnerId else uiState.email,
+                value = uiState.partnerId.ifBlank { uiState.email },
                 onValueChange = { input ->
                     viewModel.onPartnerIdChanged(input)
                     viewModel.onEmailChanged(input)
@@ -275,92 +275,16 @@ fun LoginScreen(
                 isLoading = uiState.isLoading
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // 6. "OR" Divider
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                HorizontalDivider(
-                    modifier = Modifier.weight(1f),
-                    color = Color(0xFFE5E7EB),
-                    thickness = 1.dp
-                )
-                Text(
-                    text = "OR",
-                    style = TextStyle(
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = AuthTokens.TextMuted
-                    ),
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                HorizontalDivider(
-                    modifier = Modifier.weight(1f),
-                    color = Color(0xFFE5E7EB),
-                    thickness = 1.dp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // 7. Alternative Mobile Login Section
-            Text(
-                text = "Login with Mobile Number",
-                style = TextStyle(
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = AuthTokens.TextPrimary
-                )
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "Enter your 10-digit mobile number to receive a one-time password.",
-                style = TextStyle(
-                    fontSize = 13.5.sp,
-                    lineHeight = 18.sp,
-                    color = AuthTokens.TextSecondary
-                )
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Phone Input (+91 | Mobile Number)
-            PartnerPhoneTextField(
-                value = uiState.phoneNumber,
-                onValueChange = viewModel::onPhoneNumberChanged,
-                placeholder = "Mobile Number",
-                leadingIcon = Icons.Outlined.PhoneAndroid,
-                errorMessage = uiState.phoneNumberError,
-                imeAction = ImeAction.Done,
-                onImeAction = { viewModel.requestOtpForLogin() }
-            )
-
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Soft Pill Button: "▷ Send OTP →"
-            SoftPillButton(
-                text = "Send OTP",
-                leadingIcon = Icons.Outlined.PlayCircleOutline,
-                onClick = { viewModel.requestOtpForLogin() },
-                isLoading = uiState.isLoading
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // Demo Login Button (Preserving existing demo capability cleanly)
             SecondaryOutlinedButton(
-                text = "Demo Login (Instant Access)",
-                onClick = { viewModel.startDemoLogin() },
-                showArrow = false
+                text = "Activate Account with Setup Token →",
+                onClick = onNavigateToSetupPassword
             )
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // 8. Footer: "Don't have a partner account? Register →"
+            // 6. Footer: "Don't have a partner account? Register →"
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

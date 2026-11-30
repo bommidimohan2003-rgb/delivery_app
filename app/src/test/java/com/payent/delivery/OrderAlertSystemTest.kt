@@ -52,9 +52,11 @@ class OrderAlertSystemTest {
 
     private val fakeSessionManager = object : SessionManager {
         override val authTokenFlow: Flow<String?> = MutableStateFlow("token")
+        override val refreshTokenFlow: Flow<String?> = MutableStateFlow("refresh_token")
         override val partnerIdFlow: Flow<String?> = MutableStateFlow("partner_101")
         override val partnerNameFlow: Flow<String?> = MutableStateFlow("Test Partner")
-        override val isDemoSessionFlow: Flow<Boolean> = MutableStateFlow(true)
+        override val partnerEmailFlow: Flow<String?> = MutableStateFlow("partner@example.com")
+        override val partnerPhoneFlow: Flow<String?> = MutableStateFlow("+1234567890")
         override val isOnlineStatusFlow: Flow<Boolean> = MutableStateFlow(true)
         override val themeModeFlow: Flow<String> = MutableStateFlow("DARK")
         override val languageCodeFlow: Flow<String> = MutableStateFlow("en")
@@ -63,9 +65,17 @@ class OrderAlertSystemTest {
         override val orderAlertVibrationEnabledFlow: Flow<Boolean> = fakeOrderAlertVibrationFlow
 
         override fun getAuthTokenSync(): String = "token"
+        override fun getRefreshTokenSync(): String? = "refresh_token"
         override suspend fun saveAuthToken(token: String) {}
-        override suspend fun savePartnerSession(partnerId: String, partnerName: String, token: String) {}
-        override suspend fun saveDemoSession() {}
+        override suspend fun saveRefreshToken(token: String) {}
+        override suspend fun savePartnerSession(
+            partnerId: String,
+            partnerName: String,
+            token: String,
+            refreshToken: String?,
+            email: String?,
+            phone: String?
+        ) {}
         override suspend fun saveOnlineStatus(isOnline: Boolean) {}
         override suspend fun saveThemeMode(mode: String) {}
         override suspend fun saveLanguageCode(code: String) {}
@@ -86,28 +96,16 @@ class OrderAlertSystemTest {
         status = OrderStatus.AVAILABLE
     )
 
-    private val fakeOrdersRepository = object : OrdersRepository {
+    private val fakeOrdersRepository = object : com.payent.delivery.testutil.FakeOrdersRepository() {
         var acceptedOrderId: String? = null
 
         override suspend fun getAvailableOrders(): NetworkResult<List<Order>> {
             return NetworkResult.Success(listOf(sampleOrder))
         }
 
-        override suspend fun getActiveOrders(): NetworkResult<List<Order>> {
-            return NetworkResult.Success(emptyList())
-        }
-
-        override suspend fun getOrderHistory(): NetworkResult<List<Order>> {
-            return NetworkResult.Success(emptyList())
-        }
-
-        override suspend fun acceptOrder(orderId: String): NetworkResult<Order> {
+        override suspend fun acceptOrder(orderId: String, idempotencyKey: String?): NetworkResult<Order> {
             acceptedOrderId = orderId
             return NetworkResult.Success(sampleOrder.copy(status = OrderStatus.ACCEPTED))
-        }
-
-        override suspend fun updateAvailabilityStatus(isOnline: Boolean): NetworkResult<Boolean> {
-            return NetworkResult.Success(true)
         }
     }
 

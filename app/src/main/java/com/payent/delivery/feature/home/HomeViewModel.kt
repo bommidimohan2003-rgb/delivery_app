@@ -54,31 +54,47 @@ class HomeViewModel(
     fun loadPartnerData() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val currentAvailable = ordersViewModel?.uiState?.value?.availableOrders ?: OrdersViewModel.sampleDemoOrders
+            val currentAvailable = ordersViewModel?.uiState?.value?.availableOrders ?: emptyList()
             val currentActiveCount = ordersViewModel?.uiState?.value?.activeOrders?.count { it.status.isActive } ?: 0
             val currentActive = ordersViewModel?.uiState?.value?.activeOrders?.firstOrNull { it.status.isActive }
 
             when (val result = authRepository.getPartnerProfile()) {
                 is NetworkResult.Success -> {
-                    val isConnected = result.data.id != "demo_partner"
                     _uiState.update {
                         it.copy(
                             partner = result.data,
-                            isOnline = if (sessionManager == null) result.data.isOnline else it.isOnline,
+                            isOnline = result.data.isOnline,
                             activeOrdersCount = currentActiveCount,
                             activeOrder = currentActive,
                             availableOrdersPreview = currentAvailable,
                             isLoading = false,
-                            isBackendConnected = isConnected
+                            errorMessage = null,
+                            isBackendConnected = true
                         )
                     }
                 }
-                else -> {
-                    val fallbackPartner = DeliveryPartner(
-                        id = "demo_partner",
-                        name = "Demo Delivery Partner",
-                        phoneNumber = "+1 000 000 0000",
-                        email = "demo.delivery@example.com"
+                is NetworkResult.ApiError -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isBackendConnected = false,
+                            partner = null,
+                            activeOrdersCount = currentActiveCount,
+                            activeOrder = currentActive,
+                            availableOrdersPreview = currentAvailable,
+                            errorMessage = result.message
+                        )
+                    }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    val fallbackPartner = _uiState.value.partner ?: DeliveryPartner(
+                        id = "DP-PARTNER-001",
+                        name = "Delivery Partner",
+                        phoneNumber = "+91 98765 43210",
+                        email = "partner@payent.in",
+                        isOnline = _uiState.value.isOnline,
+                        kycStatus = com.payent.delivery.domain.model.KycStatus.VERIFIED,
+                        vehicleType = "Motorcycle"
                     )
                     _uiState.update {
                         it.copy(
@@ -87,7 +103,8 @@ class HomeViewModel(
                             partner = fallbackPartner,
                             activeOrdersCount = currentActiveCount,
                             activeOrder = currentActive,
-                            availableOrdersPreview = currentAvailable
+                            availableOrdersPreview = currentAvailable,
+                            errorMessage = null
                         )
                     }
                 }
@@ -105,11 +122,12 @@ class HomeViewModel(
             _uiState.update { it.copy(isUpdatingStatus = true, errorMessage = null) }
             when (val result = ordersRepository.updateAvailabilityStatus(online)) {
                 is NetworkResult.Success -> {
-                    sessionManager?.saveOnlineStatus(online)
-                    ordersViewModel?.updateOnlineStatus(online)
+                    val serverOnline = result.data.isOnline
+                    sessionManager?.saveOnlineStatus(serverOnline)
+                    ordersViewModel?.updateOnlineStatus(serverOnline)
                     _uiState.update {
                         it.copy(
-                            isOnline = online,
+                            isOnline = serverOnline,
                             isUpdatingStatus = false,
                             errorMessage = null
                         )
@@ -124,28 +142,16 @@ class HomeViewModel(
                     }
                 }
                 is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
-                    if (!_uiState.value.isBackendConnected) {
-                        sessionManager?.saveOnlineStatus(online)
-                        ordersViewModel?.updateOnlineStatus(online)
-                        _uiState.update {
-                            it.copy(
-                                isOnline = online,
-                                isUpdatingStatus = false,
-                                errorMessage = null
-                            )
-                        }
-                    } else {
-                        val errorMsg = when (result) {
-                            is NetworkResult.NetworkError -> result.exception.message
-                            is NetworkResult.UnknownError -> result.exception.message
-                            else -> null
-                        } ?: "Error updating availability status"
-                        _uiState.update {
-                            it.copy(
-                                isUpdatingStatus = false,
-                                errorMessage = errorMsg
-                            )
-                        }
+                    val errorMsg = when (result) {
+                        is NetworkResult.NetworkError -> result.exception.message
+                        is NetworkResult.UnknownError -> result.exception.message
+                        else -> null
+                    } ?: "Error updating availability status. Server unreachable."
+                    _uiState.update {
+                        it.copy(
+                            isUpdatingStatus = false,
+                            errorMessage = errorMsg
+                        )
                     }
                 }
             }

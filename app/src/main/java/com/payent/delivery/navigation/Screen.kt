@@ -18,6 +18,8 @@ sealed class Screen(
     data object Register : Screen(route = "register", title = "Register")
     data object OtpVerify : Screen(route = "otp_verify", title = "OTP Verification")
     data object Login : Screen(route = "login", title = "Sign In")
+    data object SetupPassword : Screen(route = "setup_password", title = "Setup Password")
+    data object ForgotPassword : Screen(route = "forgot_password", title = "Forgot Password")
 
     // Profile & KYC Sub-Routes
     data object EditProfile : Screen(route = "edit_profile", title = "Edit Profile")
@@ -38,7 +40,7 @@ sealed class Screen(
     data object RenterPin : Screen(route = "renter_pin", title = "Renter Handover PIN")
     data object DeliveryResult : Screen(route = "delivery_result", title = "Delivery Completion")
 
-    // Phase 7 Earnings & Payout Sub-Routes
+    // Phase 7 Earnings & Payout Sub-Routes (Deferred to Phase 4)
     data object EarningsDetails : Screen(route = "earnings_details", title = "Earnings Details")
     data object PayoutHistory : Screen(route = "payout_history", title = "Payout History")
 
@@ -80,6 +82,7 @@ sealed class Screen(
     )
 
     companion object {
-        val bottomNavItems = listOf(Home, Orders, Earnings, Profile)
+        // Task B.5: Hide Earnings from bottom navigation until Phase 4
+        val bottomNavItems = listOf(Home, Orders, Profile)
     }
 }

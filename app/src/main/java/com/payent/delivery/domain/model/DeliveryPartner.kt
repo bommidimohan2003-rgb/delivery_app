@@ -5,11 +5,15 @@ data class DeliveryPartner(
     val name: String,
     val phoneNumber: String,
     val email: String? = null,
-    val address: String? = "123, 4th Street, Gachibowli",
-    val pincode: String? = "500032",
+    val address: String? = null,
+    val pincode: String? = null,
     val isOnline: Boolean = false,
     val kycStatus: KycStatus = KycStatus.NOT_STARTED,
-    val vehicleType: String? = "Electric Scooter (Demo)",
+    val vehicleType: String? = null,
+    val vehicleRegistrationNumber: String? = null,
+    val rating: Float? = null,
+    val totalDeliveries: Int? = null,
+    val status: String? = null,
     val kycRejectionReason: String? = null,
     val kycSubmissionDate: String? = null
 )
@@ -23,7 +27,6 @@ enum class KycStatus {
     // Preserved for backward compatibility with existing tests and logic
     NOT_SUBMITTED,
     SELECTED_LOCALLY,
-    SUBMITTED_DEMO,
     NOT_VERIFIED,
     VERIFIED;
 
@@ -49,6 +52,5 @@ enum class KycDocumentType {
 enum class KycDocumentStatus {
     NOT_STARTED,
     SELECTED_LOCALLY,
-    SUBMITTED_DEMO,
     NOT_VERIFIED
 }

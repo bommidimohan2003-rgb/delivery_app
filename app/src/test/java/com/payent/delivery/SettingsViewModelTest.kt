@@ -42,9 +42,11 @@ class SettingsViewModelTest {
 
     private val fakeSessionManager = object : SessionManager {
         override val authTokenFlow: Flow<String?> = MutableStateFlow("token")
+        override val refreshTokenFlow: Flow<String?> = MutableStateFlow("refresh_token")
         override val partnerIdFlow: Flow<String?> = MutableStateFlow("id")
         override val partnerNameFlow: Flow<String?> = MutableStateFlow("partner")
-        override val isDemoSessionFlow: Flow<Boolean> = MutableStateFlow(true)
+        override val partnerEmailFlow: Flow<String?> = MutableStateFlow("test@example.com")
+        override val partnerPhoneFlow: Flow<String?> = MutableStateFlow("+1234567890")
         override val isOnlineStatusFlow: Flow<Boolean> = MutableStateFlow(false)
         override val themeModeFlow: Flow<String> = fakeThemeFlow
         override val languageCodeFlow: Flow<String> = fakeLangFlow
@@ -53,9 +55,17 @@ class SettingsViewModelTest {
         override val orderAlertVibrationEnabledFlow: Flow<Boolean> = fakeOrderAlertVibrationFlow
 
         override fun getAuthTokenSync(): String = "token"
+        override fun getRefreshTokenSync(): String = "refresh_token"
         override suspend fun saveAuthToken(token: String) {}
-        override suspend fun savePartnerSession(partnerId: String, partnerName: String, token: String) {}
-        override suspend fun saveDemoSession() {}
+        override suspend fun saveRefreshToken(token: String) {}
+        override suspend fun savePartnerSession(
+            partnerId: String,
+            partnerName: String,
+            token: String,
+            refreshToken: String?,
+            email: String?,
+            phone: String?
+        ) {}
         override suspend fun saveOnlineStatus(isOnline: Boolean) {}
         override suspend fun saveThemeMode(mode: String) { fakeThemeFlow.value = mode }
         override suspend fun saveLanguageCode(code: String) { fakeLangFlow.value = code }
@@ -73,18 +83,44 @@ class SettingsViewModelTest {
                 phoneNumber = "+1234567890"
             )
         )
-        override suspend fun register(fullName: String, email: String, phoneNumber: String, password: String): NetworkResult<AuthResponseDto> =
-            NetworkResult.Success(AuthResponseDto("1", fullName))
-        override suspend fun login(email: String, password: String): NetworkResult<DeliveryPartner> =
+        override suspend fun register(
+            fullName: String,
+            email: String,
+            phoneNumber: String,
+            vehicleType: String,
+            vehicleRegNumber: String?
+        ): NetworkResult<com.payent.delivery.data.remote.dto.RegisterResponseDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.RegisterResponseDto(data = com.payent.delivery.data.remote.dto.RegisterDataDto("1", fullName, email, phoneNumber)))
+
+        override suspend fun login(partnerIdOrEmail: String, password: String): NetworkResult<DeliveryPartner> =
             NetworkResult.Success(testPartner)
-        override suspend fun startDemoLogin(): NetworkResult<DeliveryPartner> =
-            NetworkResult.Success(testPartner)
-        override suspend fun requestOtp(phoneNumber: String): NetworkResult<Boolean> =
+        override suspend fun setupPassword(setupToken: String, newPassword: String): NetworkResult<Boolean> =
             NetworkResult.Success(true)
-        override suspend fun verifyOtp(phoneNumber: String, otp: String): NetworkResult<DeliveryPartner> =
+        override suspend fun forgotPassword(identifier: String): NetworkResult<Boolean> =
+            NetworkResult.Success(true)
+        override suspend fun resetPassword(resetToken: String, newPassword: String): NetworkResult<Boolean> =
+            NetworkResult.Success(true)
+        override suspend fun refreshToken(): NetworkResult<Boolean> =
+            NetworkResult.Success(true)
+        override suspend fun updatePartnerProfile(
+            phone: String?,
+            vehicleRegNumber: String?
+        ): NetworkResult<DeliveryPartner> =
             NetworkResult.Success(testPartner)
         override suspend fun getPartnerProfile(): NetworkResult<DeliveryPartner> =
             NetworkResult.Success(testPartner)
+        override suspend fun uploadKycDocument(documentType: String, file: java.io.File, mimeType: String): NetworkResult<com.payent.delivery.data.remote.dto.KycDocumentItemDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.KycDocumentItemDto())
+        override suspend fun submitKyc(
+            drivingLicenseNumber: String,
+            aadhaarNumber: String,
+            bankAccountNumber: String,
+            bankIfscCode: String,
+            bankAccountHolderName: String,
+            panNumber: String?
+        ): NetworkResult<Boolean> = NetworkResult.Success(true)
+        override suspend fun getKycStatus(): NetworkResult<com.payent.delivery.data.remote.dto.KycStatusDataDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.KycStatusDataDto(partnerId = "1"))
         override suspend fun logout(): NetworkResult<Boolean> =
             NetworkResult.Success(true)
     }

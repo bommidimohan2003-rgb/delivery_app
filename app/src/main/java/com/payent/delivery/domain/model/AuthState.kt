@@ -9,8 +9,7 @@ sealed class AuthState {
     data class Authenticated(
         val partnerId: String,
         val name: String,
-        val phoneNumber: String,
-        val isDemo: Boolean = false
+        val phoneNumber: String
     ) : AuthState()
     data class SessionExpired(val reason: String) : AuthState()
 }

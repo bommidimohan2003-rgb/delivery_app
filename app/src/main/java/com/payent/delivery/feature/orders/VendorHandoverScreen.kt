@@ -78,15 +78,24 @@ fun VendorHandoverScreen(
     onNavigateToHelp: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val order = uiState.selectedOrderForDetails
+    if (order == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected", color = Color.Gray)
+        }
+        return
+    }
 
-    val isPinVerified = uiState.isVendorPinSimulated || order.status == OrderStatus.VENDOR_PIN_SIMULATED
-    val isOtpCompleted = uiState.isPickupCompleted || order.status == OrderStatus.DEMO_PICKUP_COMPLETED || order.status == OrderStatus.PICKED_UP
+    val isPinVerified = order.status == OrderStatus.LENDER_REACHED || order.status == OrderStatus.ITEM_VERIFIED || order.status == OrderStatus.OUT_FOR_DELIVERY
+    val isOtpCompleted = order.status == OrderStatus.ITEM_VERIFIED || order.status == OrderStatus.OUT_FOR_DELIVERY
 
     var hasArrived by remember {
         mutableStateOf(
             uiState.isArrivedAtVendor ||
-            order.status == OrderStatus.ARRIVED_AT_VENDOR ||
+            order.status == OrderStatus.LENDER_REACHED ||
             isPinVerified ||
             isOtpCompleted
         )
@@ -135,7 +144,7 @@ fun VendorHandoverScreen(
                             .padding(10.dp)
                     ) {
                         Text(
-                            text = "Demo Simulation: In production, the vendor app notifies Payent servers. In demo mode, simulate the vendor submitting PIN '0429'.",
+                            text = "Awaiting vendor confirmation in the Payent vendor app.",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color(0xFF626773)
                         )
@@ -221,17 +230,6 @@ fun VendorHandoverScreen(
                             fontSize = 12.sp
                         )
                     )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Demo Autofill Helper
-                OutlinedButton(
-                    onClick = { viewModel.simulateVendorOtpFilled() },
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF111111))
-                ) {
-                    Text("Fill Demo OTP (982143)", style = MaterialTheme.typography.labelMedium)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))

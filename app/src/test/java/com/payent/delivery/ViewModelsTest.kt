@@ -53,30 +53,62 @@ class ViewModelsTest {
             fullName: String,
             email: String,
             phoneNumber: String,
-            password: String
-        ): NetworkResult<AuthResponseDto> =
-            NetworkResult.Success(AuthResponseDto(partnerId = "1", name = fullName))
+            vehicleType: String,
+            vehicleRegNumber: String?
+        ): NetworkResult<com.payent.delivery.data.remote.dto.RegisterResponseDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.RegisterResponseDto(data = com.payent.delivery.data.remote.dto.RegisterDataDto(partnerId = "1", name = fullName, email = email, phone = phoneNumber)))
 
-        override suspend fun login(email: String, password: String): NetworkResult<DeliveryPartner> =
+        override suspend fun login(partnerIdOrEmail: String, password: String): NetworkResult<DeliveryPartner> =
             NetworkResult.Success(DeliveryPartner(id = "1", name = "Test Partner", phoneNumber = "+1234567890"))
 
-        override suspend fun startDemoLogin(): NetworkResult<DeliveryPartner> =
-            NetworkResult.Success(DeliveryPartner(id = "demo_partner", name = "Demo Delivery Partner", phoneNumber = "+1000000000"))
+        override suspend fun setupPassword(setupToken: String, newPassword: String): NetworkResult<Boolean> = NetworkResult.Success(true)
+        override suspend fun forgotPassword(identifier: String): NetworkResult<Boolean> = NetworkResult.Success(true)
+        override suspend fun resetPassword(resetToken: String, newPassword: String): NetworkResult<Boolean> = NetworkResult.Success(true)
+        override suspend fun refreshToken(): NetworkResult<Boolean> = NetworkResult.Success(true)
 
-        override suspend fun requestOtp(phoneNumber: String): NetworkResult<Boolean> = NetworkResult.Success(true)
-        override suspend fun verifyOtp(phoneNumber: String, otp: String): NetworkResult<DeliveryPartner> =
-            NetworkResult.Success(DeliveryPartner(id = "1", name = "Test Partner", phoneNumber = phoneNumber))
+        override suspend fun updatePartnerProfile(
+            phone: String?,
+            vehicleRegNumber: String?
+        ): NetworkResult<DeliveryPartner> =
+            NetworkResult.Success(DeliveryPartner(id = "1", name = "Test Partner", phoneNumber = phone ?: "+1234567890"))
         override suspend fun getPartnerProfile(): NetworkResult<DeliveryPartner> =
             NetworkResult.Success(DeliveryPartner(id = "1", name = "Test Partner", phoneNumber = "+1234567890"))
+        override suspend fun uploadKycDocument(documentType: String, file: java.io.File, mimeType: String): NetworkResult<com.payent.delivery.data.remote.dto.KycDocumentItemDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.KycDocumentItemDto())
+        override suspend fun submitKyc(
+            drivingLicenseNumber: String,
+            aadhaarNumber: String,
+            bankAccountNumber: String,
+            bankIfscCode: String,
+            bankAccountHolderName: String,
+            panNumber: String?
+        ): NetworkResult<Boolean> = NetworkResult.Success(true)
+        override suspend fun getKycStatus(): NetworkResult<com.payent.delivery.data.remote.dto.KycStatusDataDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.KycStatusDataDto(partnerId = "1"))
         override suspend fun logout(): NetworkResult<Boolean> = NetworkResult.Success(true)
     }
 
     private val mockOrdersRepository = object : OrdersRepository {
         override suspend fun getAvailableOrders(): NetworkResult<List<Order>> = NetworkResult.Success(emptyList())
+        override suspend fun getAvailableAssignments(): NetworkResult<List<com.payent.delivery.data.remote.dto.AssignmentDto>> = NetworkResult.Success(emptyList())
         override suspend fun getActiveOrders(): NetworkResult<List<Order>> = NetworkResult.Success(emptyList())
-        override suspend fun getOrderHistory(): NetworkResult<List<Order>> = NetworkResult.Success(emptyList())
-        override suspend fun acceptOrder(orderId: String): NetworkResult<Order> = NetworkResult.ApiError(404, "Not found")
-        override suspend fun updateAvailabilityStatus(isOnline: Boolean): NetworkResult<Boolean> = NetworkResult.Success(true)
+        override suspend fun getActiveDelivery(): NetworkResult<com.payent.delivery.data.remote.dto.ActiveDeliveryDto?> = NetworkResult.Success(null)
+        override suspend fun getOrderHistory(limit: Int, offset: Int): NetworkResult<com.payent.delivery.data.remote.dto.DeliveryHistoryResponseDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.DeliveryHistoryResponseDto())
+        override suspend fun acceptOrder(orderId: String, idempotencyKey: String?): NetworkResult<Order> = NetworkResult.ApiError(404, "Not found")
+        override suspend fun rejectAssignment(assignmentId: String, reason: String?): NetworkResult<com.payent.delivery.data.remote.dto.RejectAssignmentResponseDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.RejectAssignmentResponseDto())
+        override suspend fun progressStep(
+            deliveryId: String,
+            stepAction: String,
+            idempotencyKey: String,
+            notes: String?,
+            latitude: Double?,
+            longitude: Double?
+        ): NetworkResult<com.payent.delivery.data.remote.dto.DeliveryStepResponseDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.DeliveryStepResponseDto())
+        override suspend fun updateAvailabilityStatus(isOnline: Boolean): NetworkResult<com.payent.delivery.data.remote.dto.StatusUpdateResponseDto> =
+            NetworkResult.Success(com.payent.delivery.data.remote.dto.StatusUpdateResponseDto(success = true, isOnline = isOnline, isBusy = false))
     }
 
     private val mockEarningsRepository = object : EarningsRepository {
@@ -146,7 +178,7 @@ class ViewModelsTest {
     @Test
     fun homeViewModel_toggleOnlineStatus_errorDoesNotReportSuccessWhenBackendConnected() = runTest {
         val failingRepo = object : OrdersRepository by mockOrdersRepository {
-            override suspend fun updateAvailabilityStatus(isOnline: Boolean): NetworkResult<Boolean> =
+            override suspend fun updateAvailabilityStatus(isOnline: Boolean): NetworkResult<com.payent.delivery.data.remote.dto.StatusUpdateResponseDto> =
                 NetworkResult.ApiError(500, "Network failure updating availability")
         }
         val viewModel = HomeViewModel(mockAuthRepository, failingRepo)
@@ -313,7 +345,7 @@ class ViewModelsTest {
     @Test
     fun ordersViewModel_acceptOrder_apiError_doesNotCreateFalseSuccessState() = runTest {
         val failingRepo = object : OrdersRepository by mockOrdersRepository {
-            override suspend fun acceptOrder(orderId: String): NetworkResult<Order> =
+            override suspend fun acceptOrder(orderId: String, idempotencyKey: String?): NetworkResult<Order> =
                 NetworkResult.ApiError(409, "Order has already been claimed by another delivery partner")
         }
         val viewModel = OrdersViewModel(failingRepo)
@@ -577,7 +609,7 @@ class ViewModelsTest {
     @Test
     fun vendorHandover_8_networkErrorsNeverCreateFalseSuccessStates() = runTest {
         val failingRepo = object : OrdersRepository by mockOrdersRepository {
-            override suspend fun acceptOrder(orderId: String): NetworkResult<Order> =
+            override suspend fun acceptOrder(orderId: String, idempotencyKey: String?): NetworkResult<Order> =
                 NetworkResult.NetworkError(java.io.IOException("Connection refused"))
         }
         val viewModel = OrdersViewModel(failingRepo)

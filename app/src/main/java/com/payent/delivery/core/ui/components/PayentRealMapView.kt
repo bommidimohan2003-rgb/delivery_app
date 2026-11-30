@@ -253,7 +253,7 @@ fun PayentRealMapView(
                         Marker(
                             state = MarkerState(position = originLatLng),
                             title = originTitle,
-                            snippet = "Start Position (Demo)"
+                            snippet = "Start Position"
                         )
                     }
 

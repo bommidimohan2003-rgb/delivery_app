@@ -30,40 +30,12 @@ class OnboardingAuthRedesignTest {
 
     private val samplePartner = DeliveryPartner(
         id = "partner_123",
-        name = "Mohan B",
+        name = "Test Partner",
         phoneNumber = "+91 98765 43210",
-        email = "mohanb@gmail.com"
+        email = "partner@example.com"
     )
 
-    private val fakeAuthRepository = object : AuthRepository {
-        override val authStateFlow: Flow<AuthState> = MutableStateFlow(AuthState.Unauthenticated)
-
-        override suspend fun register(
-            fullName: String,
-            email: String,
-            phoneNumber: String,
-            password: String
-        ): NetworkResult<AuthResponseDto> =
-            NetworkResult.Success(AuthResponseDto(partnerId = "partner_123", name = fullName))
-
-        override suspend fun login(email: String, password: String): NetworkResult<DeliveryPartner> =
-            NetworkResult.Success(samplePartner)
-
-        override suspend fun startDemoLogin(): NetworkResult<DeliveryPartner> =
-            NetworkResult.Success(samplePartner)
-
-        override suspend fun requestOtp(phoneNumber: String): NetworkResult<Boolean> =
-            NetworkResult.Success(true)
-
-        override suspend fun verifyOtp(phoneNumber: String, otp: String): NetworkResult<DeliveryPartner> =
-            NetworkResult.Success(samplePartner)
-
-        override suspend fun getPartnerProfile(): NetworkResult<DeliveryPartner> =
-            NetworkResult.Success(samplePartner)
-
-        override suspend fun logout(): NetworkResult<Boolean> =
-            NetworkResult.Success(true)
-    }
+    private val fakeAuthRepository = object : com.payent.delivery.testutil.FakeAuthRepository(samplePartner) {}
 
     @Before
     fun setUp() {
@@ -100,29 +72,25 @@ class OnboardingAuthRedesignTest {
     }
 
     @Test
-    fun testScreen2_mobileLogin_phoneValidationAndOtpRequest() = runTest {
+    fun testScreen2_setupPassword_tokenValidationAndSubmit() = runTest {
         val viewModel = AuthViewModel(fakeAuthRepository)
 
-        // Short invalid phone number
-        viewModel.onPhoneNumberChanged("98765")
-        viewModel.requestOtpForLogin()
-        assertEquals("Please enter valid 10-digit mobile number", viewModel.uiState.value.phoneNumberError)
-        assertFalse(viewModel.uiState.value.isOtpSent)
+        // Empty setup token and password
+        viewModel.setupPassword()
+        assertNotNull(viewModel.uiState.value.setupTokenError)
+        assertNotNull(viewModel.uiState.value.newPasswordError)
 
-        // Valid 10-digit phone number
-        viewModel.onPhoneNumberChanged("9876543210")
-        viewModel.requestOtpForLogin()
-        assertNull(viewModel.uiState.value.phoneNumberError)
-        assertTrue(viewModel.uiState.value.isOtpSent)
-        assertNotNull(viewModel.uiState.value.maskedPhoneNumber)
-    }
-
-    @Test
-    fun testScreen2_demoLogin_succeeds() = runTest {
-        val viewModel = AuthViewModel(fakeAuthRepository)
-        viewModel.startDemoLogin()
+        // Valid setup token and matching passwords
+        viewModel.onSetupTokenChanged("test-setup-token-abc")
+        viewModel.onNewPasswordChanged("SecurePass123!")
+        viewModel.onConfirmNewPasswordChanged("SecurePass123!")
+        var successCalled = false
+        viewModel.setupPassword(onSuccess = { successCalled = true })
         testScheduler.advanceUntilIdle()
-        assertFalse(viewModel.uiState.value.isLoading)
+
+        assertNull(viewModel.uiState.value.setupTokenError)
+        assertNull(viewModel.uiState.value.newPasswordError)
+        assertTrue(successCalled)
     }
 
     @Test
@@ -138,8 +106,8 @@ class OnboardingAuthRedesignTest {
         assertNotNull(state.passwordError)
 
         // Fix name & email
-        viewModel.onFullNameChanged("Mohan B")
-        viewModel.onEmailChanged("mohanb@gmail.com")
+        viewModel.onFullNameChanged("Test Partner")
+        viewModel.onEmailChanged("partner@example.com")
         viewModel.register()
         state = viewModel.uiState.value
         assertNull(state.fullNameError)
@@ -171,7 +139,7 @@ class OnboardingAuthRedesignTest {
         assertNull(state.phoneNumberError)
         assertNull(state.passwordError)
         assertNull(state.confirmPasswordError)
-        assertTrue(state.isOtpSent)
+        assertTrue(state.isRegisteredSuccess)
     }
 
     @Test

@@ -19,9 +19,11 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 
 interface SessionManager {
     val authTokenFlow: Flow<String?>
+    val refreshTokenFlow: Flow<String?>
     val partnerIdFlow: Flow<String?>
     val partnerNameFlow: Flow<String?>
-    val isDemoSessionFlow: Flow<Boolean>
+    val partnerEmailFlow: Flow<String?>
+    val partnerPhoneFlow: Flow<String?>
     val isOnlineStatusFlow: Flow<Boolean>
     val themeModeFlow: Flow<String>
     val languageCodeFlow: Flow<String>
@@ -30,9 +32,17 @@ interface SessionManager {
     val orderAlertVibrationEnabledFlow: Flow<Boolean>
 
     fun getAuthTokenSync(): String?
+    fun getRefreshTokenSync(): String?
     suspend fun saveAuthToken(token: String)
-    suspend fun savePartnerSession(partnerId: String, partnerName: String, token: String)
-    suspend fun saveDemoSession()
+    suspend fun saveRefreshToken(token: String)
+    suspend fun savePartnerSession(
+        partnerId: String,
+        partnerName: String,
+        token: String,
+        refreshToken: String? = null,
+        email: String? = null,
+        phone: String? = null
+    )
     suspend fun saveOnlineStatus(isOnline: Boolean)
     suspend fun saveThemeMode(mode: String)
     suspend fun saveLanguageCode(code: String)
@@ -63,11 +73,16 @@ class EncryptedSessionManager(private val context: Context) : SessionManager {
     private val _tokenFlow = MutableStateFlow(encryptedPrefs.getString(KEY_TOKEN, null))
     override val authTokenFlow: Flow<String?> = _tokenFlow.asStateFlow()
 
+    private val _refreshTokenFlow = MutableStateFlow(encryptedPrefs.getString(KEY_REFRESH_TOKEN, null))
+    override val refreshTokenFlow: Flow<String?> = _refreshTokenFlow.asStateFlow()
+
     companion object {
         private const val KEY_TOKEN = "secure_auth_token"
+        private const val KEY_REFRESH_TOKEN = "secure_refresh_token"
         private val KEY_PARTNER_ID = stringPreferencesKey("partner_id")
         private val KEY_PARTNER_NAME = stringPreferencesKey("partner_name")
-        private val KEY_IS_DEMO = booleanPreferencesKey("is_demo_session")
+        private val KEY_PARTNER_EMAIL = stringPreferencesKey("partner_email")
+        private val KEY_PARTNER_PHONE = stringPreferencesKey("partner_phone")
         private val KEY_IS_ONLINE = booleanPreferencesKey("is_online_status")
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_LANGUAGE_CODE = stringPreferencesKey("language_code")
@@ -84,8 +99,12 @@ class EncryptedSessionManager(private val context: Context) : SessionManager {
         preferences[KEY_PARTNER_NAME]
     }
 
-    override val isDemoSessionFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
-        preferences[KEY_IS_DEMO] ?: false
+    override val partnerEmailFlow: Flow<String?> = context.dataStore.data.map { preferences ->
+        preferences[KEY_PARTNER_EMAIL]
+    }
+
+    override val partnerPhoneFlow: Flow<String?> = context.dataStore.data.map { preferences ->
+        preferences[KEY_PARTNER_PHONE]
     }
 
     override val isOnlineStatusFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -116,33 +135,45 @@ class EncryptedSessionManager(private val context: Context) : SessionManager {
         return encryptedPrefs.getString(KEY_TOKEN, null)
     }
 
+    override fun getRefreshTokenSync(): String? {
+        return encryptedPrefs.getString(KEY_REFRESH_TOKEN, null)
+    }
+
     override suspend fun saveAuthToken(token: String) {
         encryptedPrefs.edit().putString(KEY_TOKEN, token).apply()
         _tokenFlow.value = token
     }
 
-    override suspend fun savePartnerSession(partnerId: String, partnerName: String, token: String) {
-        encryptedPrefs.edit().putString(KEY_TOKEN, token).apply()
+    override suspend fun saveRefreshToken(token: String) {
+        encryptedPrefs.edit().putString(KEY_REFRESH_TOKEN, token).apply()
+        _refreshTokenFlow.value = token
+    }
+
+    override suspend fun savePartnerSession(
+        partnerId: String,
+        partnerName: String,
+        token: String,
+        refreshToken: String?,
+        email: String?,
+        phone: String?
+    ) {
+        val editor = encryptedPrefs.edit().putString(KEY_TOKEN, token)
+        if (refreshToken != null) {
+            editor.putString(KEY_REFRESH_TOKEN, refreshToken)
+            _refreshTokenFlow.value = refreshToken
+        }
+        editor.apply()
         _tokenFlow.value = token
+
         context.dataStore.edit { preferences ->
             preferences[KEY_PARTNER_ID] = partnerId
             preferences[KEY_PARTNER_NAME] = partnerName
-            preferences[KEY_IS_DEMO] = false
-        }
-    }
-
-    override suspend fun saveDemoSession() {
-        val demoToken = "demo_token_session_active"
-        val demoPartnerId = "demo_partner"
-        val demoName = "Demo Delivery Partner"
-
-        encryptedPrefs.edit().putString(KEY_TOKEN, demoToken).apply()
-        _tokenFlow.value = demoToken
-
-        context.dataStore.edit { preferences ->
-            preferences[KEY_PARTNER_ID] = demoPartnerId
-            preferences[KEY_PARTNER_NAME] = demoName
-            preferences[KEY_IS_DEMO] = true
+            if (email != null) {
+                preferences[KEY_PARTNER_EMAIL] = email
+            }
+            if (phone != null) {
+                preferences[KEY_PARTNER_PHONE] = phone
+            }
         }
     }
 
@@ -185,10 +216,12 @@ class EncryptedSessionManager(private val context: Context) : SessionManager {
     override suspend fun clearSession() {
         encryptedPrefs.edit().clear().apply()
         _tokenFlow.value = null
+        _refreshTokenFlow.value = null
         context.dataStore.edit { preferences ->
             preferences.remove(KEY_PARTNER_ID)
             preferences.remove(KEY_PARTNER_NAME)
-            preferences.remove(KEY_IS_DEMO)
+            preferences.remove(KEY_PARTNER_EMAIL)
+            preferences.remove(KEY_PARTNER_PHONE)
             preferences.remove(KEY_IS_ONLINE)
         }
     }

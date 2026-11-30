@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.HeadsetMic
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Notifications
@@ -53,7 +54,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -167,6 +170,45 @@ fun ProfileScreen(
     ) {
         if (uiState.isLoading && uiState.partner == null) {
             LoadingView()
+        } else if (uiState.partner == null && uiState.errorMessage != null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ErrorOutline,
+                    contentDescription = null,
+                    tint = Color(0xFFEF4444),
+                    modifier = Modifier.size(48.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = uiState.errorMessage ?: "Unable to load profile.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = textPrimary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (isDark) Color.White else Color.Black)
+                        .clickable { viewModel.loadProfile() }
+                        .padding(horizontal = 24.dp, vertical = 12.dp)
+                ) {
+                    Text(
+                        text = "Retry",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isDark) Color.Black else Color.White
+                        )
+                    )
+                }
+            }
         } else {
             Column(
                 modifier = Modifier
@@ -270,7 +312,7 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = partner?.name?.ifBlank { "Mohan B" } ?: "Mohan B",
+                                text = partner?.name?.ifBlank { "—" } ?: "—",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontSize = 19.sp,
                                     fontWeight = FontWeight.Bold
@@ -292,7 +334,7 @@ fun ProfileScreen(
                         Spacer(modifier = Modifier.height(2.dp))
 
                         Text(
-                            text = partner?.phoneNumber?.ifBlank { "+91 98765 43210" } ?: "+91 98765 43210",
+                            text = partner?.phoneNumber?.ifBlank { "—" } ?: "—",
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontSize = 13.5.sp
                             ),
@@ -366,7 +408,7 @@ fun ProfileScreen(
                         "Identity verified. Ready for all delivery orders.",
                         "Verified ✓"
                     )
-                    KycStatus.DOCUMENTS_SUBMITTED, KycStatus.PENDING, KycStatus.SUBMITTED_DEMO -> Triple(
+                    KycStatus.DOCUMENTS_SUBMITTED, KycStatus.PENDING -> Triple(
                         "KYC Under Review",
                         "Your documents are under review. Turnaround: 24-48 hrs.",
                         "View Status →"

@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">పేయంట్ డెలివరీ</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">హోమ్</string>
+    <string name="nav_orders">ఆర్డర్లు</string>
+    <string name="nav_earnings">నా సంపాదన</string>
+    <string name="nav_profile">ప్రొఫైల్</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="welcome_title">పేయంట్ డెలివరీ</string>
+    <string name="welcome_subtitle">భాగస్వామి పోర్టల్</string>
+    <string name="welcome_desc">స్థానిక పేయంట్ విక్రేతల కోసం పరికరాలు మరియు ఎలక్ట్రానిక్స్ డెలివరీ చేయండి. సౌకర్యవంతమైన గంటలు మరియు ఆటోమేటిక్ వారపు చెల్లింపులు.</string>
+    <string name="benefit_flexible_hours">సౌకర్యవంతమైన గంటలు</string>
+    <string name="benefit_local_deliveries">స్థానిక డెలివరీలు</string>
+    <string name="benefit_weekly_payouts">వారపు చెల్లింపులు</string>
+    <string name="btn_create_account">ఖాతా సృష్టించండి</string>
+    <string name="btn_sign_in_existing">ఖాతాలోకి సైన్ ఇన్ చేయండి</string>
+    <string name="sign_in_title">డెలివరీ పార్టనర్ సైన్ ఇన్</string>
+    <string name="partner_id_hint">డెలివరీ పార్టనర్ ID</string>
+    <string name="password_hint">పాస్‌వర్డ్</string>
+    <string name="forgot_password">పాస్‌వర్డ్ మర్చిపోయారా?</string>
+    <string name="btn_sign_in">సైన్ ఇన్</string>
+    <string name="no_account_register">ఖాతా లేదా? నమోదు చేసుకోండి →</string>
+    <string name="register_title">భాగస్వామి ఖాతా సృష్టించండి</string>
+    <string name="register_subtitle">పేయంట్ డెలివరీ ఆర్డర్లను స్వీకరించడానికి నమోదు చేసుకోండి.</string>
+
+    <!-- Orders & Delivery -->
+    <string name="tab_available">అందుబాటులో ఉన్నవి</string>
+    <string name="tab_in_progress">పురోగతిలో ఉన్నవి</string>
+    <string name="tab_completed">పూర్తయినవి</string>
+    <string name="accept_order">ఆర్డర్ స్వీకరించండి</string>
+    <string name="start_navigation">నావిగేషన్ ప్రారంభించండి</string>
+    <string name="arrived_at_vendor">విక్రేత వద్దకు చేరుకున్నారు</string>
+    <string name="arrived_at_renter">కస్టమర్ వద్దకు చేరుకున్నారు</string>
+    <string name="request_secret_pin">రహస్య పిన్ అభ్యర్థించండి</string>
+    <string name="request_otp">OTP అభ్యర్థించండి</string>
+    <string name="verify_otp">OTP ధృవీకరించండి</string>
+    <string name="pickup_completed">పికప్ పూర్తయింది</string>
+    <string name="delivery_completed">డెలివరీ పూర్తయింది</string>
+    <string name="product_inspection">వస్తువు తనిఖీ</string>
+    <string name="report_problem">సమస్యను నివేదించండి</string>
+
+    <!-- Earnings & Payouts -->
+    <string name="total_earnings_today">నేటి మొత్తం సంపాదన</string>
+    <string name="total_earnings_weekly">ఈ వారం మొత్తం సంపాదన</string>
+    <string name="total_earnings_monthly">ఈ నెల మొత్తం సంపాదన</string>
+    <string name="payout_schedule_info">ప్రతి గురువారం ఆటోమేటిక్ వారపు చెల్లింపులు</string>
+    <string name="completed_trips">పూర్తయిన డెలివరీలు</string>
+
+    <!-- Profile & KYC -->
+    <string name="edit_profile">ప్రొఫైల్ సవరించండి</string>
+    <string name="complete_kyc">KYC ధృవీకరణ పూర్తి చేయండి</string>
+    <string name="my_delivery_details">నా డెలివరీ వివరాలు</string>
+    <string name="kyc_under_review">KYC పరిశీలనలో ఉంది</string>
+    <string name="kyc_verified">KYC ధృవీకరించబడింది</string>
+    <string name="kyc_rejected">KYC లో లోపం ఉంది</string>
+    <string name="status_online">ఆన్‌లైన్</string>
+    <string name="status_offline">ఆఫ్‌లైన్</string>
+    <string name="sign_out">సైన్ అవుట్</string>
+
+    <!-- Settings -->
+    <string name="settings_title">సెట్టింగ్‌లు</string>
+    <string name="appearance_theme">రూపురేఖల థీమ్</string>
+    <string name="theme_dark">డార్క్ థీమ్</string>
+    <string name="theme_light">లైట్ థీమ్</string>
+    <string name="theme_system">సిస్టమ్ డిఫాల్ట్</string>
+    <string name="language_preference">యాప్ భాష ప్రాధాన్యత</string>
+    <string name="notifications_title">ఆర్డర్ కేటాయింపు హెచ్చరికలు</string>
+</resources>

@@ -51,7 +51,7 @@ fun PayentLineGraph(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No earnings recorded for this period (Demo)",
+                    text = "No earnings recorded for this period",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

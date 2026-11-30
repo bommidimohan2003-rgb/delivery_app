@@ -64,7 +64,16 @@ fun DeliveryResultScreen(
     onNavigateToOrders: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val order = uiState.selectedOrderForDetails
+    if (order == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected")
+        }
+        return
+    }
     val scrollState = rememberScrollState()
 
     val formattedDeliveredTime = remember {

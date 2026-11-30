@@ -17,13 +17,55 @@ import org.junit.Test
  */
 class HomeScreenEditorialRedesignTest {
 
+    private val testOrders = listOf(
+        Order(
+            id = "test_order_101",
+            orderNumber = "PAYENT-ORD-8821",
+            vendorName = "Apex Bike Rentals (Downtown)",
+            vendorAddress = "742 Evergreen Ave, Sector 4",
+            deliveryAddress = "104 West 4th Street, Metro Heights, Apt 12B",
+            rentalPeriod = "2-Day Rental — Mountain Bike",
+            payoutAmount = 45.00,
+            status = OrderStatus.AVAILABLE
+        ),
+        Order(
+            id = "test_order_102",
+            orderNumber = "PAYENT-ORD-8822",
+            vendorName = "Payent Camera Studio",
+            vendorAddress = "104 West 4th Street, Bay 9",
+            deliveryAddress = "310 Broad Street, Creative Hub #301",
+            rentalPeriod = "3-Day Rental — DSLR 4K Camera",
+            payoutAmount = 85.00,
+            status = OrderStatus.AVAILABLE
+        ),
+        Order(
+            id = "test_order_103",
+            orderNumber = "PAYENT-ORD-8823",
+            vendorName = "CampCraft Gear Co.",
+            vendorAddress = "21 Park Avenue, Green Ridge",
+            deliveryAddress = "450 University Ave, Event Hall 2",
+            rentalPeriod = "4-Day Rental — Camping Tent",
+            payoutAmount = 120.00,
+            status = OrderStatus.AVAILABLE
+        ),
+        Order(
+            id = "test_order_104",
+            orderNumber = "PAYENT-ORD-8824",
+            vendorName = "PowerPro Rentals",
+            vendorAddress = "56 Lake View St, Sector 12",
+            deliveryAddress = "Tower 7, DLF Cyber City",
+            rentalPeriod = "2-Day Rental — Generator",
+            payoutAmount = 150.00,
+            status = OrderStatus.AVAILABLE
+        )
+    )
+
     @Test
-    fun testDemoOrdersMatchReferenceImageProducts() {
-        val sampleOrders = OrdersViewModel.sampleDemoOrders
-        assertEquals(4, sampleOrders.size)
+    fun testOrdersMatchReferenceImageProducts() {
+        assertEquals(4, testOrders.size)
 
         // 1. Mountain Bike - ₹45/day
-        val bikeOrder = sampleOrders[0]
+        val bikeOrder = testOrders[0]
         val bikeInfo = getOrderDisplayInfo(bikeOrder)
         assertEquals("Mountain Bike", bikeInfo.title)
         assertEquals(R.drawable.product_mountain_bike, bikeInfo.drawableRes)
@@ -31,7 +73,7 @@ class HomeScreenEditorialRedesignTest {
         assertEquals(45.0, bikeOrder.payoutAmount, 0.01)
 
         // 2. DSLR Camera - ₹85/day
-        val cameraOrder = sampleOrders[1]
+        val cameraOrder = testOrders[1]
         val cameraInfo = getOrderDisplayInfo(cameraOrder)
         assertEquals("DSLR Camera", cameraInfo.title)
         assertEquals(R.drawable.product_dslr_camera, cameraInfo.drawableRes)
@@ -39,7 +81,7 @@ class HomeScreenEditorialRedesignTest {
         assertEquals(85.0, cameraOrder.payoutAmount, 0.01)
 
         // 3. Camping Tent - ₹120/day
-        val tentOrder = sampleOrders[2]
+        val tentOrder = testOrders[2]
         val tentInfo = getOrderDisplayInfo(tentOrder)
         assertEquals("Camping Tent", tentInfo.title)
         assertEquals(R.drawable.product_camping_tent, tentInfo.drawableRes)
@@ -47,7 +89,7 @@ class HomeScreenEditorialRedesignTest {
         assertEquals(120.0, tentOrder.payoutAmount, 0.01)
 
         // 4. Generator - ₹150/day
-        val genOrder = sampleOrders[3]
+        val genOrder = testOrders[3]
         val genInfo = getOrderDisplayInfo(genOrder)
         assertEquals("Generator", genInfo.title)
         assertEquals(R.drawable.product_generator, genInfo.drawableRes)
@@ -56,19 +98,12 @@ class HomeScreenEditorialRedesignTest {
     }
 
     @Test
-    fun testBottomNavigationDestinationsPreserved() {
-        // Must contain exactly 4 destinations: Home, Orders, Earnings, Profile
+    fun testBottomNavigationDestinations() {
         val destinations = Screen.bottomNavItems
-        assertEquals(4, destinations.size)
+        assertEquals(3, destinations.size)
         assertEquals(Screen.Home, destinations[0])
         assertEquals(Screen.Orders, destinations[1])
-        assertEquals(Screen.Earnings, destinations[2])
-        assertEquals(Screen.Profile, destinations[3])
-
-        // Verify Earnings is preserved in bottom navigation
-        val earningsScreen = destinations.find { it == Screen.Earnings }
-        assertNotNull(earningsScreen)
-        assertEquals("earnings", earningsScreen?.route)
+        assertEquals(Screen.Profile, destinations[2])
     }
 
     @Test

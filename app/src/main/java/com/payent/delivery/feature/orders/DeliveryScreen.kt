@@ -67,7 +67,16 @@ fun DeliveryScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val order = uiState.selectedOrderForDetails
+    if (order == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected")
+        }
+        return
+    }
     val displayInfo = getOrderDisplayInfo(order)
 
     var selectedMode by remember { mutableStateOf(TransportMode.MOTORCYCLE) }

@@ -13,14 +13,15 @@ import java.util.Locale
 
 /**
  * Extension property defining whether an order status is active (in-progress deliveries).
- * Excludes unaccepted AVAILABLE, completed DELIVERED / DELIVERY_DEMO_COMPLETED, and CANCELLED.
+ * Excludes unaccepted AVAILABLE, completed DELIVERED, and CANCELLED.
  */
 val OrderStatus.isActive: Boolean
     get() = this !in setOf(
         OrderStatus.AVAILABLE,
         OrderStatus.DELIVERED,
-        OrderStatus.DELIVERY_DEMO_COMPLETED,
-        OrderStatus.CANCELLED
+        OrderStatus.CANCELLED,
+        OrderStatus.PICKUP_FAILED,
+        OrderStatus.DELIVERY_FAILED
     )
 
 /**
@@ -34,19 +35,14 @@ val OrderStatus.isAvailable: Boolean
  */
 fun OrderStatus.toDisplayLabel(): String = when (this) {
     OrderStatus.AVAILABLE -> "AVAILABLE"
-    OrderStatus.ACCEPTED -> "ACCEPTED"
-    OrderStatus.JOURNEY_STARTED -> "ON THE WAY TO PICKUP"
-    OrderStatus.ARRIVED_AT_VENDOR -> "ARRIVED AT VENDOR"
-    OrderStatus.VENDOR_PIN_SIMULATED -> "VENDOR PIN VERIFIED"
-    OrderStatus.DEMO_PICKUP_COMPLETED -> "PICKUP COMPLETED"
-    OrderStatus.DELIVERY_JOURNEY_STARTED -> "ON THE WAY TO RENTER"
-    OrderStatus.ARRIVED_AT_RENTER -> "ARRIVED AT RENTER"
-    OrderStatus.RENTER_OTP_DEMO_COMPLETED -> "RENTER OTP VERIFIED"
-    OrderStatus.INSPECTION_IN_PROGRESS -> "INSPECTION COMPLETED"
-    OrderStatus.ISSUE_REPORTED_DEMO -> "ISSUE REPORTED"
-    OrderStatus.DELIVERY_DEMO_COMPLETED -> "DELIVERED"
-    OrderStatus.PICKED_UP -> "PICKED UP"
+    OrderStatus.ASSIGNED, OrderStatus.ACCEPTED -> "ASSIGNED"
+    OrderStatus.LENDER_REACHED -> "ARRIVED AT LENDER"
+    OrderStatus.ITEM_VERIFIED -> "ITEM VERIFIED"
+    OrderStatus.OUT_FOR_DELIVERY -> "OUT FOR DELIVERY"
+    OrderStatus.CUSTOMER_REACHED -> "ARRIVED AT CUSTOMER"
     OrderStatus.DELIVERED -> "DELIVERED"
+    OrderStatus.PICKUP_FAILED -> "PICKUP FAILED"
+    OrderStatus.DELIVERY_FAILED -> "DELIVERY FAILED"
     OrderStatus.CANCELLED -> "CANCELLED"
 }
 
@@ -122,7 +118,10 @@ fun getOrderDisplayInfo(order: Order): OrderDisplayInfo {
             )
         }
         else -> {
-            val dist = if (order.vendorLatitude != 0.0 && order.deliveryLatitude != 0.0) {
+            val dist = if (order.vendorLatitude != null && order.vendorLongitude != null &&
+                order.deliveryLatitude != null && order.deliveryLongitude != null &&
+                order.vendorLatitude != 0.0 && order.deliveryLatitude != 0.0
+            ) {
                 val d = calculateDistance(
                     order.vendorLatitude, order.vendorLongitude,
                     order.deliveryLatitude, order.deliveryLongitude

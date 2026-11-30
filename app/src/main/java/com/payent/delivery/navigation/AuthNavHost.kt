@@ -13,6 +13,7 @@ import com.payent.delivery.feature.auth.AuthViewModel
 import com.payent.delivery.feature.auth.LoginScreen
 import com.payent.delivery.feature.auth.OtpVerifyScreen
 import com.payent.delivery.feature.auth.RegisterScreen
+import com.payent.delivery.feature.auth.SetupPasswordScreen
 import com.payent.delivery.feature.auth.SplashScreen
 import com.payent.delivery.feature.auth.WelcomeScreen
 
@@ -37,8 +38,7 @@ fun AuthNavHost(
         composable(Screen.Splash.route) {
             SplashScreen(
                 onSplashFinished = {
-                    val targetRoute = if (uiState.isOtpSent) Screen.OtpVerify.route else Screen.Welcome.route
-                    navController.navigate(targetRoute) {
+                    navController.navigate(Screen.Welcome.route) {
                         popUpTo(Screen.Splash.route) { inclusive = true }
                     }
                 }
@@ -70,7 +70,12 @@ fun AuthNavHost(
         composable(Screen.OtpVerify.route) {
             OtpVerifyScreen(
                 viewModel = authViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToLogin = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Welcome.route)
+                    }
+                }
             )
         }
 
@@ -85,6 +90,21 @@ fun AuthNavHost(
                 },
                 onNavigateToOtpVerify = {
                     navController.navigate(Screen.OtpVerify.route)
+                },
+                onNavigateToSetupPassword = {
+                    navController.navigate(Screen.SetupPassword.route)
+                }
+            )
+        }
+
+        composable(Screen.SetupPassword.route) {
+            SetupPasswordScreen(
+                viewModel = authViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToLogin = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Welcome.route)
+                    }
                 }
             )
         }

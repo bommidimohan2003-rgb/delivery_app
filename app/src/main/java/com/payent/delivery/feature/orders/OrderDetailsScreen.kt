@@ -43,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import com.payent.delivery.core.ui.rememberResponsiveMetrics
+import com.payent.delivery.ui.theme.LocalPayentColors
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -76,7 +78,22 @@ fun OrderDetailsScreen(
     onNavigateToPickupMap: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val colors = LocalPayentColors.current
+    val metrics = rememberResponsiveMetrics()
+    val order = uiState.selectedOrderForDetails
+
+    if (order == null) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.screenBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected", color = colors.textSecondary)
+        }
+        return
+    }
+
     val displayInfo = getOrderDisplayInfo(order)
     val scrollState = rememberScrollState()
 

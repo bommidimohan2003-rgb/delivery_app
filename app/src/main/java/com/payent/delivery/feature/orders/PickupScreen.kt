@@ -52,6 +52,8 @@ import com.payent.delivery.core.ui.components.EditorialDualLocationCard
 import com.payent.delivery.core.ui.components.EditorialMapMode
 import com.payent.delivery.core.ui.components.PayentEditorialMapView
 import com.payent.delivery.core.ui.components.TransportMode
+import com.payent.delivery.core.ui.rememberResponsiveMetrics
+import com.payent.delivery.ui.theme.LocalPayentColors
 
 /**
  * SCREEN 2 — Navigate to Vendor
@@ -66,7 +68,22 @@ fun PickupScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val colors = LocalPayentColors.current
+    val metrics = rememberResponsiveMetrics()
+    val order = uiState.selectedOrderForDetails
+
+    if (order == null) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.screenBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected", color = colors.textSecondary)
+        }
+        return
+    }
+
     val displayInfo = getOrderDisplayInfo(order)
 
     var selectedMode by remember { mutableStateOf(TransportMode.MOTORCYCLE) }
@@ -262,7 +279,7 @@ fun PickupScreen(
                     // Prominent Black Start Navigation → Button
                     Button(
                         onClick = {
-                            viewModel.startDemoJourney(order)
+                            viewModel.startDeliveryJourney(order)
                             onNavigateToHandover()
                         },
                         modifier = Modifier

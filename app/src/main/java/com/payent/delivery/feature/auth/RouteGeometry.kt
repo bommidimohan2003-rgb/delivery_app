@@ -32,7 +32,8 @@ class RouteGeometry(
     val guidePath: Path by lazy {
         Path().apply {
             moveTo(points[0].x, points[0].y)
-            for (i in 1..NUM_SAMPLES) {
+            val numPoints = NUM_POINTS
+            for (i in 1..NUM_POINTS) {
                 lineTo(points[i].x, points[i].y)
             }
         }
@@ -52,7 +53,7 @@ class RouteGeometry(
     val pinRadius: Float
 
     companion object {
-        const val NUM_SAMPLES = 256
+        const val NUM_POINTS = 256
         const val CURVE_AMPLITUDE = 0.10f
 
         fun getRoutePointX(u: Float, w: Float, turnStart: Float = 0.05f, turnEnd: Float = 0.74f): Float {
@@ -73,7 +74,7 @@ class RouteGeometry(
     }
 
     init {
-        val numSamples = NUM_SAMPLES
+        val numSamples = NUM_POINTS
         uTurnStart = 0.05f
 
         val bikeWheelbaseOffset = 46f * density

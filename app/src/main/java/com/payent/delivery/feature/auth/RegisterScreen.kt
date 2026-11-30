@@ -279,28 +279,66 @@ fun RegisterScreen(
                 exit = fadeOut()
             ) {
                 if (uiState.errorMessage != null) {
-                    Row(
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(Color(0xFFFEF2F2))
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.ErrorOutline,
-                            contentDescription = null,
-                            tint = Color(0xFFEF4444),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = uiState.errorMessage ?: "",
-                            style = TextStyle(
-                                fontSize = 12.5.sp,
-                                color = Color(0xFFB91C1C)
-                            )
-                        )
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.ErrorOutline,
+                                    contentDescription = null,
+                                    tint = Color(0xFFEF4444),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = uiState.errorMessage ?: "",
+                                    style = TextStyle(
+                                        fontSize = 12.5.sp,
+                                        color = Color(0xFFB91C1C)
+                                    )
+                                )
+                            }
+
+                            if (uiState.errorMessage?.contains("already exists", ignoreCase = true) == true) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    TextButton(
+                                        onClick = { viewModel.sendOtpForExistingEmail(uiState.email) },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = "Verify Email OTP →",
+                                            style = TextStyle(
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = AuthTokens.TextPrimary
+                                            )
+                                        )
+                                    }
+                                    TextButton(
+                                        onClick = onNavigateToLogin,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = "Sign In Instead →",
+                                            style = TextStyle(
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = AuthTokens.TextPrimary
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                     Spacer(modifier = Modifier.height(14.dp))
                 }
@@ -308,7 +346,7 @@ fun RegisterScreen(
 
             // 9. Primary Action: "Register & Verify Mobile →"
             PrimaryBlackButton(
-                text = "Register & Verify Mobile",
+                text = "Register & Verify Email",
                 onClick = { viewModel.register() },
                 isLoading = uiState.isLoading
             )

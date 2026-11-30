@@ -1,18 +1,42 @@
 package com.payent.delivery.domain.repository
 
 import com.payent.delivery.core.network.NetworkResult
-import com.payent.delivery.data.remote.dto.AuthResponseDto
+import com.payent.delivery.data.remote.dto.KycDocumentItemDto
+import com.payent.delivery.data.remote.dto.KycStatusDataDto
+import com.payent.delivery.data.remote.dto.RegisterResponseDto
 import com.payent.delivery.domain.model.AuthState
 import com.payent.delivery.domain.model.DeliveryPartner
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 
 interface AuthRepository {
     val authStateFlow: Flow<AuthState>
-    suspend fun register(fullName: String, email: String, phoneNumber: String, password: String): NetworkResult<AuthResponseDto>
-    suspend fun login(email: String, password: String): NetworkResult<DeliveryPartner>
-    suspend fun startDemoLogin(): NetworkResult<DeliveryPartner>
-    suspend fun requestOtp(phoneNumber: String): NetworkResult<Boolean>
-    suspend fun verifyOtp(phoneNumber: String, otp: String): NetworkResult<DeliveryPartner>
+    suspend fun register(
+        fullName: String,
+        email: String,
+        phoneNumber: String,
+        vehicleType: String = "MOTORCYCLE",
+        vehicleRegNumber: String? = null
+    ): NetworkResult<RegisterResponseDto>
+    suspend fun login(partnerIdOrEmail: String, password: String): NetworkResult<DeliveryPartner>
+    suspend fun setupPassword(setupToken: String, newPassword: String): NetworkResult<Boolean>
+    suspend fun forgotPassword(identifier: String): NetworkResult<Boolean>
+    suspend fun resetPassword(resetToken: String, newPassword: String): NetworkResult<Boolean>
+    suspend fun refreshToken(): NetworkResult<Boolean>
     suspend fun getPartnerProfile(): NetworkResult<DeliveryPartner>
+    suspend fun updatePartnerProfile(
+        phone: String? = null,
+        vehicleRegNumber: String? = null
+    ): NetworkResult<DeliveryPartner>
+    suspend fun uploadKycDocument(documentType: String, file: File, mimeType: String): NetworkResult<KycDocumentItemDto>
+    suspend fun submitKyc(
+        drivingLicenseNumber: String,
+        aadhaarNumber: String,
+        bankAccountNumber: String,
+        bankIfscCode: String,
+        bankAccountHolderName: String,
+        panNumber: String? = null
+    ): NetworkResult<Boolean>
+    suspend fun getKycStatus(): NetworkResult<KycStatusDataDto>
     suspend fun logout(): NetworkResult<Boolean>
 }

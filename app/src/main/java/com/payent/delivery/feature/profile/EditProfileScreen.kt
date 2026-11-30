@@ -29,6 +29,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.NearMe
@@ -225,7 +227,7 @@ fun EditProfileScreen(
                 value = uiState.editName,
                 onValueChange = { viewModel.onEditNameChanged(it) },
                 icon = Icons.Outlined.Person,
-                placeholder = "Mohan B",
+                placeholder = "Partner Name",
                 errorMessage = uiState.editNameError,
                 cardBg = cardBg,
                 cardBorder = cardBorder,
@@ -243,7 +245,7 @@ fun EditProfileScreen(
                 value = uiState.editEmail,
                 onValueChange = { viewModel.onEditEmailChanged(it) },
                 icon = Icons.Outlined.MailOutline,
-                placeholder = "mohanb@gmail.com",
+                placeholder = "partner@example.com",
                 errorMessage = uiState.editEmailError,
                 cardBg = cardBg,
                 cardBorder = cardBorder,
@@ -368,14 +370,16 @@ private fun EditorialInputField(
     textPrimary: Color,
     textSecondary: Color,
     keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Next
+    imeAction: ImeAction = ImeAction.Next,
+    enabled: Boolean = true,
+    helperText: String? = null
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(cardBg)
+                .background(if (enabled) cardBg else cardBg.copy(alpha = 0.5f))
                 .border(
                     width = 1.dp,
                     color = if (errorMessage != null) Color(0xFFEF4444) else cardBorder,
@@ -391,7 +395,7 @@ private fun EditorialInputField(
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
-                    tint = textSecondary,
+                    tint = if (enabled) textSecondary else textSecondary.copy(alpha = 0.4f),
                     modifier = Modifier.size(20.dp)
                 )
 
@@ -399,24 +403,38 @@ private fun EditorialInputField(
 
                 // Input Content (Label + BasicTextField)
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Normal
-                        ),
-                        color = textSecondary
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Normal
+                            ),
+                            color = textSecondary
+                        )
+                        if (helperText != null) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "($helperText)",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Normal
+                                ),
+                                color = textSecondary.copy(alpha = 0.6f)
+                            )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(2.dp))
 
                     BasicTextField(
                         value = value,
                         onValueChange = onValueChange,
+                        enabled = enabled,
                         textStyle = TextStyle(
                             fontSize = 14.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = textPrimary
+                            color = if (enabled) textPrimary else textPrimary.copy(alpha = 0.6f)
                         ),
                         cursorBrush = SolidColor(textPrimary),
                         keyboardOptions = KeyboardOptions(

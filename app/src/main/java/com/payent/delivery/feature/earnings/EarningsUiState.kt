@@ -66,7 +66,7 @@ data class EarningsUiState(
     val adjustmentsRupees: Double = 0.0,
     val nextPayoutDateText: String = "Thursday, Nov 12, 2026",
     val eligiblePayoutEstimateRupees: Double = 2270.0,
-    val bankAccountMasked: String = "Demo Bank Account •••• 1234",
+    val bankAccountMasked: String = "Bank Account •••• 1234",
     val payoutHistory: List<PayoutRecord> = emptyList(),
     val earningsSummary: EarningsSummary? = null,
     val isLoading: Boolean = false,

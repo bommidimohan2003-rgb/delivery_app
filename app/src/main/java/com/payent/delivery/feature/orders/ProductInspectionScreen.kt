@@ -2,6 +2,7 @@ package com.payent.delivery.feature.orders
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.payent.delivery.core.ui.components.DemoModeBanner
 import com.payent.delivery.core.ui.components.PayentCard
 import com.payent.delivery.core.ui.components.PayentPrimaryButton
 import com.payent.delivery.core.ui.components.PayentSecondaryButton
@@ -50,7 +50,16 @@ fun ProductInspectionScreen(
     onNavigateToPin: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val order = uiState.selectedOrderForDetails
+    if (order == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected")
+        }
+        return
+    }
     val scrollState = rememberScrollState()
 
     Column(
@@ -109,7 +118,7 @@ fun ProductInspectionScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "ISSUE REPORTED — DEMO DELIVERY BLOCKED",
+                            text = "ISSUE REPORTED — DELIVERY BLOCKED",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = StatusError
@@ -149,7 +158,7 @@ fun ProductInspectionScreen(
                     }
 
                     StatusTag(
-                        text = if (uiState.isInspectionMarkedComplete) "INSPECTED DEMO" else "IN PROGRESS",
+                        text = if (uiState.isInspectionMarkedComplete) "INSPECTED" else "IN PROGRESS",
                         color = if (uiState.isInspectionMarkedComplete) StatusSuccess else MaterialTheme.colorScheme.primary
                     )
                 }

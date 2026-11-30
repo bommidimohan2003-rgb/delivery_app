@@ -320,7 +320,7 @@ fun PayentEditorialMapView(
                         .background(Color.White)
                         .border(1.dp, Color(0xFFE5E7EB), CircleShape)
                         .clickable {
-                            // Toggle layers in demo mode
+                            // Toggle map layer view mode
                         },
                     contentAlignment = Alignment.Center
                 ) {

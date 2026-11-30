@@ -187,28 +187,21 @@ class OrderAlertManager(
         deduplicator.markAlertHandled(orderId, current.event.eventId)
         _alertState.value = AlertState.Idle
 
-        // Execute atomic accept against backend or demo repository
-        if (order.id.startsWith("demo_")) {
-            val acceptedOrder = order.copy(status = OrderStatus.ACCEPTED)
-            withContext(dispatchers.main) {
-                onAccepted(acceptedOrder)
+        // Execute atomic accept against backend repository
+        when (val result = ordersRepository.acceptOrder(orderId)) {
+            is NetworkResult.Success -> {
+                withContext(dispatchers.main) {
+                    onAccepted(result.data)
+                }
             }
-        } else {
-            when (val result = ordersRepository.acceptOrder(orderId)) {
-                is NetworkResult.Success -> {
-                    withContext(dispatchers.main) {
-                        onAccepted(result.data)
-                    }
+            is NetworkResult.ApiError -> {
+                withContext(dispatchers.main) {
+                    onError(result.message ?: "Failed to accept order (${result.code})")
                 }
-                is NetworkResult.ApiError -> {
-                    withContext(dispatchers.main) {
-                        onError(result.message ?: "Failed to accept order (${result.code})")
-                    }
-                }
-                else -> {
-                    withContext(dispatchers.main) {
-                        onError("Network error accepting order.")
-                    }
+            }
+            else -> {
+                withContext(dispatchers.main) {
+                    onError("Network error accepting order.")
                 }
             }
         }
@@ -310,11 +303,7 @@ class OrderAlertManager(
     private suspend fun resolveOrder(event: OrderAssignmentEvent): Order? {
         if (event.order != null) return event.order
 
-        // Check sample demo orders if matching demo id
-        val sample = OrdersViewModel.sampleDemoOrders.firstOrNull { it.id == event.orderId || it.orderNumber == event.orderNumber }
-        if (sample != null) return sample
-
-        // Otherwise query available orders from repository
+        // Query available orders from repository
         return when (val result = ordersRepository.getAvailableOrders()) {
             is NetworkResult.Success -> {
                 result.data.firstOrNull { it.id == event.orderId || it.orderNumber == event.orderNumber }
@@ -325,7 +314,7 @@ class OrderAlertManager(
                         vendorAddress = "Scheduled Vendor Address",
                         deliveryAddress = "Customer Destination Address",
                         rentalPeriod = "Rental Order Dispatch",
-                        payoutAmount = 55.00,
+                        payoutAmount = 50.0,
                         status = OrderStatus.AVAILABLE
                     )
             }
@@ -337,7 +326,7 @@ class OrderAlertManager(
                     vendorAddress = "Scheduled Vendor Address",
                     deliveryAddress = "Customer Destination Address",
                     rentalPeriod = "Rental Order Dispatch",
-                    payoutAmount = 55.00,
+                    payoutAmount = 50.0,
                     status = OrderStatus.AVAILABLE
                 )
             }

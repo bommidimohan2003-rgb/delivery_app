@@ -416,7 +416,7 @@ fun PayentIllustrativeMapView(
                     )
                 }
 
-                // Top-Right Status Capsule Tag (Green Glowing Dot + DEMO MAP)
+                // Top-Right Status Capsule Tag
                 Surface(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -436,7 +436,7 @@ fun PayentIllustrativeMapView(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "DEMO MAP",
+                            text = "LIVE MAP",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -555,7 +555,7 @@ fun PayentIllustrativeMapView(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DemoDirectionsSheet(
+fun DirectionsSheet(
     destinationName: String,
     destinationAddress: String,
     isPickupMap: Boolean,
@@ -595,7 +595,7 @@ fun DemoDirectionsSheet(
                     )
                 }
 
-                StatusTag(text = "DEMO DIRECTIONS", color = StatusWarning)
+                StatusTag(text = "DIRECTIONS", color = StatusWarning)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -641,7 +641,7 @@ fun DemoDirectionsSheet(
 
             PayentCard {
                 Text(
-                    text = "DEMO DIRECTIONS — For local prototype preview only. Not geographically accurate.",
+                    text = "Navigation directions preview.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(12.dp)

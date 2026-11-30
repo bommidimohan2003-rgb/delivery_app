@@ -1,15 +1,10 @@
 package com.payent.delivery
 
 import com.payent.delivery.core.network.NetworkResult
-import com.payent.delivery.data.remote.dto.AuthResponseDto
-import com.payent.delivery.domain.model.AuthState
 import com.payent.delivery.domain.model.DeliveryPartner
-import com.payent.delivery.domain.repository.AuthRepository
 import com.payent.delivery.feature.auth.AuthViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -28,30 +23,24 @@ class AuthViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    private var mockRegisterResult: NetworkResult<AuthResponseDto> =
-        NetworkResult.Success(AuthResponseDto(partnerId = "p1", name = "John Doe"))
+    private var mockRegisterResult: NetworkResult<com.payent.delivery.data.remote.dto.RegisterResponseDto> =
+        NetworkResult.Success(com.payent.delivery.data.remote.dto.RegisterResponseDto(data = com.payent.delivery.data.remote.dto.RegisterDataDto("p1", "John Doe", "john@example.com", "+12345678901")))
     private var mockLoginResult: NetworkResult<DeliveryPartner> =
         NetworkResult.Success(DeliveryPartner(id = "p1", name = "John Doe", phoneNumber = "+12345678901"))
-    private var mockVerifyOtpResult: NetworkResult<DeliveryPartner> =
-        NetworkResult.Success(DeliveryPartner(id = "p1", name = "John Doe", phoneNumber = "+12345678901"))
+    private var mockSetupPasswordResult: NetworkResult<Boolean> = NetworkResult.Success(true)
 
-    private val fakeAuthRepository = object : AuthRepository {
-        override val authStateFlow: Flow<AuthState> = MutableStateFlow(AuthState.Unauthenticated)
-
+    private val fakeAuthRepository = object : com.payent.delivery.testutil.FakeAuthRepository() {
         override suspend fun register(
             fullName: String,
             email: String,
             phoneNumber: String,
-            password: String
-        ): NetworkResult<AuthResponseDto> = mockRegisterResult
+            vehicleType: String,
+            vehicleRegNumber: String?
+        ): NetworkResult<com.payent.delivery.data.remote.dto.RegisterResponseDto> = mockRegisterResult
 
-        override suspend fun login(email: String, password: String): NetworkResult<DeliveryPartner> = mockLoginResult
+        override suspend fun login(partnerIdOrEmail: String, password: String): NetworkResult<DeliveryPartner> = mockLoginResult
 
-        override suspend fun startDemoLogin(): NetworkResult<DeliveryPartner> = mockLoginResult
-
-        override suspend fun requestOtp(phoneNumber: String): NetworkResult<Boolean> = NetworkResult.Success(true)
-
-        override suspend fun verifyOtp(phoneNumber: String, otp: String): NetworkResult<DeliveryPartner> = mockVerifyOtpResult
+        override suspend fun setupPassword(setupToken: String, newPassword: String): NetworkResult<Boolean> = mockSetupPasswordResult
 
         override suspend fun getPartnerProfile(): NetworkResult<DeliveryPartner> = mockLoginResult
 
@@ -137,79 +126,70 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun startDemoLogin_executesSuccessfully() = runTest {
-        mockLoginResult = NetworkResult.Success(DeliveryPartner(id = "demo_partner", name = "Demo Delivery Partner", phoneNumber = "+1000000000"))
+    fun setupPassword_showsError_whenFieldsAreEmpty() = runTest {
         val viewModel = AuthViewModel(fakeAuthRepository)
-        viewModel.startDemoLogin()
+        viewModel.setupPassword()
+
+        val state = viewModel.uiState.value
+        assertNotNull(state.setupTokenError)
+        assertNotNull(state.newPasswordError)
+    }
+
+    @Test
+    fun setupPassword_succeeds_whenValid() = runTest {
+        val viewModel = AuthViewModel(fakeAuthRepository)
+        viewModel.onSetupTokenChanged("valid-token-123")
+        viewModel.onNewPasswordChanged("SecurePass123!")
+        viewModel.onConfirmNewPasswordChanged("SecurePass123!")
+
+        var successCalled = false
+        viewModel.setupPassword(onSuccess = { successCalled = true })
         testScheduler.advanceUntilIdle()
 
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
         assertNull(state.errorMessage)
+        assertNotNull(state.infoMessage)
+        assertTrue(successCalled)
     }
 
     @Test
-    fun requestOtpForLogin_showsError_whenPhoneIsInvalid() = runTest {
+    fun verifyOtp_succeeds_whenCodeIsValid() = runTest {
         val viewModel = AuthViewModel(fakeAuthRepository)
-        viewModel.onPhoneNumberChanged("123")
-        viewModel.requestOtpForLogin()
+        viewModel.onEmailChanged("john@example.com")
+        viewModel.onOtpChanged("123456")
+
+        var successCalled = false
+        viewModel.verifyOtp(onSuccess = { successCalled = true })
 
         val state = viewModel.uiState.value
-        assertNotNull(state.phoneNumberError)
-        assertFalse(state.isOtpSent)
+        assertTrue(state.isOtpVerified)
+        assertTrue(successCalled)
+        assertNull(state.errorMessage)
     }
 
     @Test
-    fun requestOtpForLogin_succeeds_whenPhoneIsValid() = runTest {
+    fun verifyOtp_showsError_whenCodeIsShort() = runTest {
         val viewModel = AuthViewModel(fakeAuthRepository)
-        viewModel.onPhoneNumberChanged("9876543210")
-        viewModel.requestOtpForLogin()
-        testScheduler.advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertTrue(state.isOtpSent)
-        assertNull(state.phoneNumberError)
-        assertEquals("+91 ***** 3210", state.maskedPhoneNumber)
-    }
-
-    @Test
-    fun verifyOtpForLogin_showsError_whenOtpTooShort() = runTest {
-        val viewModel = AuthViewModel(fakeAuthRepository)
-        viewModel.onPhoneNumberChanged("9876543210")
+        viewModel.onEmailChanged("john@example.com")
         viewModel.onOtpChanged("12")
-        viewModel.verifyOtpForLogin()
+
+        viewModel.verifyOtp()
 
         val state = viewModel.uiState.value
+        assertFalse(state.isOtpVerified)
         assertNotNull(state.errorMessage)
     }
 
     @Test
-    fun verifyOtpForLogin_succeeds_whenOtpValid() = runTest {
+    fun sendOtpForExistingEmail_succeeds_andSetsOtpSent() = runTest {
         val viewModel = AuthViewModel(fakeAuthRepository)
-        viewModel.onPhoneNumberChanged("9876543210")
-        viewModel.onOtpChanged("123456")
-        viewModel.verifyOtpForLogin()
-        testScheduler.advanceUntilIdle()
+        viewModel.sendOtpForExistingEmail("existing@example.com")
 
         val state = viewModel.uiState.value
-        assertFalse(state.isLoading)
+        assertTrue(state.isOtpSent)
+        assertEquals("existing@example.com", state.email)
         assertNull(state.errorMessage)
-    }
-
-    @Test
-    fun resetOtpState_clearsOtpAndCooldown() = runTest {
-        val viewModel = AuthViewModel(fakeAuthRepository)
-        viewModel.onPhoneNumberChanged("9876543210")
-        viewModel.requestOtpForLogin()
-        testScheduler.advanceUntilIdle()
-
-        assertTrue(viewModel.uiState.value.isOtpSent)
-
-        viewModel.resetOtpState()
-        val state = viewModel.uiState.value
-        assertFalse(state.isOtpSent)
-        assertEquals("", state.otp)
-        assertEquals(0, state.resendCooldownSeconds)
     }
 }
 

@@ -27,16 +27,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.ui.draw.shadow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,12 +49,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,6 +119,45 @@ fun HomeScreen(
     ) {
         if (uiState.isLoading) {
             LoadingView()
+        } else if (uiState.partner == null && uiState.errorMessage != null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ErrorOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(48.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = uiState.errorMessage ?: "Unable to load partner data.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = textPrimary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (isDark) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black)
+                        .clickable { viewModel.loadPartnerData() }
+                        .padding(horizontal = 24.dp, vertical = 12.dp)
+                ) {
+                    Text(
+                        text = "Retry",
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isDark) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White
+                        )
+                    )
+                }
+            }
         } else {
             Column(
                 modifier = Modifier
@@ -256,6 +297,7 @@ fun HomeScreen(
  * Left: "payent" bold wordmark + "DELIVERY" blue uppercase lettering
  * Right: Notification bell with unread badge + Profile avatar circle button
  */
+@Suppress("SpellCheckingInspection")
 @Composable
 private fun HomeHeader(
     textPrimary: Color,
@@ -270,7 +312,7 @@ private fun HomeHeader(
     ) {
         Column {
             Text(
-                text = "payent",
+                text = "Payent",
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Black,
@@ -460,7 +502,7 @@ private fun HomeStatusAndLocationRow(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.MyLocation,
+                    imageVector = Icons.Outlined.NearMe,
                     contentDescription = "Current location",
                     tint = textPrimary,
                     modifier = Modifier.size(17.dp)
@@ -489,7 +531,7 @@ private fun HomeKycBanner(
             "Your identity is verified. Ready to accept all deliveries.",
             "Verified ✓"
         )
-        KycStatus.DOCUMENTS_SUBMITTED, KycStatus.PENDING, KycStatus.SUBMITTED_DEMO -> Triple(
+        KycStatus.DOCUMENTS_SUBMITTED, KycStatus.PENDING -> Triple(
             "KYC Verification Pending",
             "Verification in progress. Estimated turnaround 24-48 hrs.",
             "View Status"
@@ -756,7 +798,7 @@ private fun AvailableOrderCard(
 ) {
     val displayInfo = remember(order) { getOrderDisplayInfo(order) }
     val displayAddress = remember(order) {
-        val raw = if (order.vendorAddress.isNotBlank()) order.vendorAddress else order.deliveryAddress
+        val raw = order.vendorAddress.ifBlank { order.deliveryAddress }
         raw.substringBefore(",").trim()
     }
 
@@ -1021,7 +1063,7 @@ private fun AvailableOrdersEmptyState(
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = if (isOnline) "No available orders" else "You are offline",
+                text = if (isOnline) "No offers right now" else "You are offline",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp

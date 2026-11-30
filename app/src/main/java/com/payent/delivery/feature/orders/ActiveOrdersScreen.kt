@@ -500,9 +500,10 @@ private fun ActiveOrderCardItem(
 
                 // Action Pill Button
                 val buttonText = when (order.status) {
-                    OrderStatus.ACCEPTED -> "Start Pickup"
-                    OrderStatus.JOURNEY_STARTED, OrderStatus.ARRIVED_AT_VENDOR -> "Continue Pickup"
-                    OrderStatus.DEMO_PICKUP_COMPLETED, OrderStatus.DELIVERY_JOURNEY_STARTED -> "Continue Delivery"
+                    OrderStatus.ASSIGNED, OrderStatus.ACCEPTED -> "Start Pickup"
+                    OrderStatus.LENDER_REACHED -> "Arrived at Lender"
+                    OrderStatus.ITEM_VERIFIED, OrderStatus.OUT_FOR_DELIVERY -> "Continue Delivery"
+                    OrderStatus.CUSTOMER_REACHED -> "Arrived at Customer"
                     else -> "View Details"
                 }
 

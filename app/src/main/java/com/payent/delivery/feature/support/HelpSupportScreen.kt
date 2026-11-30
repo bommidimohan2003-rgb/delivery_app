@@ -141,7 +141,7 @@ fun HelpSupportScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
                         .background(Color.Black)
-                        .clickable { viewModel.submitDemoTicket() }
+                        .clickable { viewModel.submitTicket() }
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -320,7 +320,7 @@ fun HelpSupportScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No active support tickets",
+                            text = "No support tickets yet",
                             style = MaterialTheme.typography.bodyMedium,
                             color = textSecondary
                         )
@@ -375,16 +375,31 @@ fun HelpSupportScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                filteredFaqs.forEach { faq ->
-                    EditorialFaqCard(
-                        faq = faq,
-                        cardBg = cardBg,
-                        cardBorder = cardBorder,
-                        textPrimary = textPrimary,
-                        textSecondary = textSecondary,
-                        onToggle = { viewModel.toggleFaqExpanded(faq.id) }
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
+                if (filteredFaqs.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No FAQs available yet",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = textSecondary
+                        )
+                    }
+                } else {
+                    filteredFaqs.forEach { faq ->
+                        EditorialFaqCard(
+                            faq = faq,
+                            cardBg = cardBg,
+                            cardBorder = cardBorder,
+                            textPrimary = textPrimary,
+                            textSecondary = textSecondary,
+                            onToggle = { viewModel.toggleFaqExpanded(faq.id) }
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
                 }
             }
 

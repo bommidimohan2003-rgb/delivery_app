@@ -53,6 +53,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -134,6 +135,13 @@ fun OrdersScreen(
     val uiState by viewModel.uiState.collectAsState()
     val isDark = LocalIsDarkTheme.current
     var expandedOrderId by remember { mutableStateOf<String?>(null) }
+
+    DisposableEffect(Unit) {
+        viewModel.setScreenVisible(true)
+        onDispose {
+            viewModel.setScreenVisible(false)
+        }
+    }
 
     // Theme color definitions
     val screenBg = if (isDark) DarkBackground else LightBackground
@@ -1073,6 +1081,37 @@ fun OrdersScreen(
                 }
 
                 // More orders pill (if > 4 orders available)
+                if (visibleOrders.isEmpty() && !uiState.isLoading) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = bottomNavClearanceDp + 16.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (isDark) Color(0xFF1E2430) else Color(0xFFF1F5F9))
+                            .border(1.dp, if (isDark) DarkBorder else LightBorder, RoundedCornerShape(20.dp))
+                            .padding(horizontal = 20.dp, vertical = 10.dp)
+                            .zIndex(10f)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(if (uiState.isOnline) OnlineGreen else Color(0xFF94A3B8))
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (uiState.isOnline) "No offers right now" else "You are offline",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                ),
+                                color = subTextColor
+                            )
+                        }
+                    }
+                }
+
                 if (uiState.availableOrders.size > 4) {
                     Box(
                         modifier = Modifier
@@ -1299,7 +1338,7 @@ private fun FloatingOrderCardItem(
                         Spacer(modifier = Modifier.width(2.dp))
                         val loc = order.vendorAddress.substringBefore(",").trim()
                         Text(
-                            text = if (loc.isNotBlank()) loc else "Nearby",
+                            text = loc.ifBlank { "Nearby" },
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 10.sp
                             ),

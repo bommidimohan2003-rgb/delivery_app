@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.payent.delivery.core.ui.components.DemoModeBanner
 import com.payent.delivery.core.ui.components.PayentCard
 import com.payent.delivery.core.ui.components.PayentSecondaryButton
 

@@ -12,10 +12,28 @@ data class AuthUiState(
     val fullName: String = "",
     val email: String = "",
     val phoneNumber: String = "",
+    val vehicleType: String = "MOTORCYCLE",
+    val vehicleRegNumber: String = "",
     val password: String = "",
     val confirmPassword: String = "",
     val isPasswordVisible: Boolean = false,
     val isConfirmPasswordVisible: Boolean = false,
+
+    // Password Setup Fields (Post-KYC Approval Flow)
+    val setupToken: String = "",
+    val setupTokenError: String? = null,
+    val newPassword: String = "",
+    val newPasswordError: String? = null,
+    val confirmNewPassword: String = "",
+    val confirmNewPasswordError: String? = null,
+    val isNewPasswordVisible: Boolean = false,
+    val isConfirmNewPasswordVisible: Boolean = false,
+    val isSetupSuccess: Boolean = false,
+
+    // Forgot / Reset Password Fields
+    val forgotPasswordIdentifier: String = "",
+    val resetToken: String = "",
+    val isForgotPasswordDispatched: Boolean = false,
 
     // Inline Validation Error Messages
     val fullNameError: String? = null,
@@ -24,11 +42,17 @@ data class AuthUiState(
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
 
-    // OTP Fields & State
+    // OTP Fields & State (Email Verification)
     val otp: String = "",
     val maskedPhoneNumber: String = "",
+    val maskedEmail: String = "",
     val resendCooldownSeconds: Int = 0,
     val isOtpSent: Boolean = false,
+    val isOtpVerified: Boolean = false,
+
+    // Registration Success
+    val isRegistrationSuccess: Boolean = false,
+    val registeredPartnerId: String? = null,
 
     // General Screen State
     val isLoading: Boolean = false,

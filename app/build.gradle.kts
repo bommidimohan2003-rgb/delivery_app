@@ -16,18 +16,25 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Default development API Base URL placeholder
-        buildConfigField("String", "BASE_URL", "\"https://api.payent.com/v1/\"")
-        manifestPlaceholders["MAPS_API_KEY"] = "DEMO_MAPS_API_KEY_PLACEHOLDER"
+        val mapsApiKey: String = (project.findProperty("PAYENT_MAPS_API_KEY") as? String) ?: ""
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
+
+    val debugBaseUrl: String = (project.findProperty("PAYENT_API_BASE_URL_DEBUG") as? String)?.takeIf { it.isNotBlank() } ?: "http://10.0.2.2:8000/"
+    val stagingBaseUrl: String = (project.findProperty("PAYENT_API_BASE_URL_STAGING") as? String)?.takeIf { it.isNotBlank() } ?: ""
+    val releaseBaseUrl: String = (project.findProperty("PAYENT_API_BASE_URL_RELEASE") as? String)?.takeIf { it.isNotBlank() } ?: ""
 
     buildTypes {
         debug {
-            // Local / Development Base URL placeholder for testing/emulators
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8000/api/v1/\"")
+            buildConfigField("String", "BASE_URL", "\"$debugBaseUrl\"")
+        }
+        create("staging") {
+            initWith(getByName("debug"))
+            buildConfigField("String", "BASE_URL", "\"$stagingBaseUrl\"")
+            matchingFallbacks += listOf("debug")
         }
         release {
-            buildConfigField("String", "BASE_URL", "\"https://api.payent.com/v1/\"")
+            buildConfigField("String", "BASE_URL", "\"$releaseBaseUrl\"")
             optimization {
                 enable = false
             }

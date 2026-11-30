@@ -43,7 +43,7 @@ fun KycStatusBanner(
     val isDark = MaterialTheme.colorScheme.background == DarkBackground || MaterialTheme.colorScheme.surface == DarkSurface
 
     val (title, message, buttonText, icon, statusColor) = when (kycStatus) {
-        KycStatus.DOCUMENTS_SUBMITTED, KycStatus.SUBMITTED_DEMO, KycStatus.PENDING -> Tuple5(
+        KycStatus.DOCUMENTS_SUBMITTED, KycStatus.PENDING -> Tuple5(
             "Verification in progress",
             "Your documents have been submitted and are awaiting review.",
             "View Status",

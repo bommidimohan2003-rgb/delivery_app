@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -40,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.payent.delivery.core.ui.components.DemoModeBanner
 import com.payent.delivery.core.ui.components.PayentCard
 import com.payent.delivery.core.ui.components.PayentPrimaryButton
 import com.payent.delivery.core.ui.components.PayentSecondaryButton
@@ -54,7 +54,16 @@ fun ReportProblemScreen(
     onNavigateBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val order = uiState.selectedOrderForDetails
+    if (order == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected")
+        }
+        return
+    }
     val scrollState = rememberScrollState()
 
     val categories = listOf(
@@ -69,7 +78,7 @@ fun ReportProblemScreen(
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
-        val name = uri?.lastPathSegment ?: "issue_photo_sample.jpg"
+        val name = uri?.lastPathSegment ?: "issue_photo.jpg"
         viewModel.attachProblemPhoto(uri?.toString(), name)
     }
 
@@ -237,7 +246,7 @@ fun ReportProblemScreen(
                     ) {
                         Icon(imageVector = Icons.Outlined.FileUpload, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Select Photo or Use Sample")
+                        Text("Select Photo")
                     }
                 }
             }
@@ -246,7 +255,7 @@ fun ReportProblemScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         PayentPrimaryButton(
-            text = "Submit Demo Report",
+            text = "Submit Report",
             onClick = {
                 if (viewModel.submitProblemReport(order)) {
                     onNavigateBack()

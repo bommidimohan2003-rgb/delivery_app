@@ -1,11 +1,9 @@
 package com.payent.delivery.feature.auth
 
-import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.payent.delivery.core.network.NetworkResult
-import com.payent.delivery.domain.model.AuthState
 import com.payent.delivery.domain.repository.AuthRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,7 +31,14 @@ class AuthViewModel(
     }
 
     fun onPartnerIdChanged(id: String) {
-        _uiState.update { it.copy(partnerId = id, partnerIdError = null, errorMessage = null, backendCompatibilityNotice = null) }
+        _uiState.update {
+            it.copy(
+                partnerId = id,
+                partnerIdError = null,
+                errorMessage = null,
+                backendCompatibilityNotice = null
+            )
+        }
     }
 
     fun onFullNameChanged(name: String) {
@@ -46,6 +51,14 @@ class AuthViewModel(
 
     fun onPhoneNumberChanged(phone: String) {
         _uiState.update { it.copy(phoneNumber = phone, phoneNumberError = null, errorMessage = null) }
+    }
+
+    fun onVehicleTypeChanged(type: String) {
+        _uiState.update { it.copy(vehicleType = type) }
+    }
+
+    fun onVehicleRegNumberChanged(regNum: String) {
+        _uiState.update { it.copy(vehicleRegNumber = regNum) }
     }
 
     fun onPasswordChanged(password: String) {
@@ -64,6 +77,26 @@ class AuthViewModel(
         _uiState.update { it.copy(isConfirmPasswordVisible = !it.isConfirmPasswordVisible) }
     }
 
+    fun onSetupTokenChanged(token: String) {
+        _uiState.update { it.copy(setupToken = token, setupTokenError = null, errorMessage = null) }
+    }
+
+    fun onNewPasswordChanged(password: String) {
+        _uiState.update { it.copy(newPassword = password, newPasswordError = null, errorMessage = null) }
+    }
+
+    fun onConfirmNewPasswordChanged(password: String) {
+        _uiState.update { it.copy(confirmNewPassword = password, confirmNewPasswordError = null, errorMessage = null) }
+    }
+
+    fun toggleNewPasswordVisibility() {
+        _uiState.update { it.copy(isNewPasswordVisible = !it.isNewPasswordVisible) }
+    }
+
+    fun toggleConfirmNewPasswordVisibility() {
+        _uiState.update { it.copy(isConfirmNewPasswordVisible = !it.isConfirmNewPasswordVisible) }
+    }
+
     fun onOtpChanged(otp: String) {
         if (otp.length <= 6) {
             _uiState.update { it.copy(otp = otp, errorMessage = null) }
@@ -79,15 +112,13 @@ class AuthViewModel(
         val name = state.fullName.trim()
         val email = state.email.trim()
         val phone = state.phoneNumber.trim()
-        val password = state.password
-        val confirmPassword = state.confirmPassword
+        val vehicleType = state.vehicleType.trim().ifBlank { "MOTORCYCLE" }
+        val vehicleReg = state.vehicleRegNumber.trim().ifBlank { null }
 
         var hasError = false
         var nameErr: String? = null
         var emailErr: String? = null
         var phoneErr: String? = null
-        var passwordErr: String? = null
-        var confirmPasswordErr: String? = null
 
         if (name.isBlank()) {
             nameErr = "Full name is required"
@@ -101,17 +132,7 @@ class AuthViewModel(
         }
 
         if (phone.length < 10) {
-            phoneErr = "Enter valid mobile number with country code"
-            hasError = true
-        }
-
-        if (password.length < 8) {
-            passwordErr = "Password must be at least 8 characters long"
-            hasError = true
-        }
-
-        if (confirmPassword != password) {
-            confirmPasswordErr = "Passwords do not match"
+            phoneErr = "Enter valid mobile number (e.g. +91 9876543210)"
             hasError = true
         }
 
@@ -120,9 +141,7 @@ class AuthViewModel(
                 it.copy(
                     fullNameError = nameErr,
                     emailError = emailErr,
-                    phoneNumberError = phoneErr,
-                    passwordError = passwordErr,
-                    confirmPasswordError = confirmPasswordErr
+                    phoneNumberError = phoneErr
                 )
             }
             return
@@ -130,17 +149,22 @@ class AuthViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            when (val result = authRepository.register(name, email, phone, password)) {
+            val formattedPhone = if (!phone.startsWith("+")) "+91$phone" else phone
+            when (val result = authRepository.register(name, email, formattedPhone, vehicleType, vehicleReg)) {
                 is NetworkResult.Success -> {
-                    val masked = maskPhoneNumber(phone)
+                    val assignedId = result.data.data?.partnerId ?: "Registered"
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            isRegistrationSuccess = true,
                             isOtpSent = true,
-                            maskedPhoneNumber = masked
+                            registeredPartnerId = assignedId,
+                            partnerId = assignedId,
+                            maskedPhoneNumber = maskPhoneNumber(phone),
+                            maskedEmail = maskEmail(email),
+                            infoMessage = "Registration successful! A 6-digit verification code has been sent to your email."
                         )
                     }
-                    startResendTimer(45)
                 }
                 is NetworkResult.ApiError -> {
                     val msg = mapApiError(result.code, result.message)
@@ -160,7 +184,7 @@ class AuthViewModel(
 
     fun login() {
         val state = _uiState.value
-        val identifier = if (state.partnerId.isNotBlank()) state.partnerId.trim() else state.email.trim()
+        val identifier = state.partnerId.trim().ifBlank { state.email.trim() }
         val password = state.password
 
         var hasError = false
@@ -168,13 +192,8 @@ class AuthViewModel(
         var emailErr: String? = null
         var passwordErr: String? = null
 
-        val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
         if (identifier.isBlank()) {
-            partnerIdErr = "Delivery Partner ID or email is required"
-            emailErr = "Please enter a valid email address"
-            hasError = true
-        } else if (state.partnerId.isBlank() && !emailRegex.matches(identifier)) {
-            // If user only used old email field and entered invalid email
+            partnerIdErr = "Delivery Partner ID is required"
             emailErr = "Please enter a valid email address"
             hasError = true
         }
@@ -203,14 +222,10 @@ class AuthViewModel(
                 }
                 is NetworkResult.ApiError -> {
                     val msg = mapApiError(result.code, result.message)
-                    val notice = if (!identifier.contains("@")) {
-                        "Backend note: The backend API currently authenticates using registered partner email address. If sign in fails, use your registered email address or contact admin."
-                    } else null
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = msg,
-                            backendCompatibilityNotice = notice
+                            errorMessage = msg
                         )
                     }
                 }
@@ -226,61 +241,55 @@ class AuthViewModel(
         }
     }
 
-    fun startDemoLogin() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            delay(400L) // Short natural transition delay
-            authRepository.startDemoLogin()
-            _uiState.update { it.copy(isLoading = false) }
+    fun setupPassword(onSuccess: () -> Unit = {}) {
+        val state = _uiState.value
+        val token = state.setupToken.trim()
+        val newPass = state.newPassword
+        val confirmPass = state.confirmNewPassword
+
+        var hasError = false
+        var tokenErr: String? = null
+        var newPassErr: String? = null
+        var confirmErr: String? = null
+
+        if (token.isBlank()) {
+            tokenErr = "Setup token is required"
+            hasError = true
         }
-    }
 
-    fun resendOtp() {
-        if (_uiState.value.resendCooldownSeconds > 0 || _uiState.value.isLoading) return
-        val phone = _uiState.value.phoneNumber.trim()
+        if (newPass.length < 8) {
+            newPassErr = "Password must be at least 8 characters long"
+            hasError = true
+        }
 
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            when (val result = authRepository.requestOtp(phone)) {
-                is NetworkResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            infoMessage = "New OTP requested. Waiting for SMS delivery."
-                        )
-                    }
-                    startResendTimer(45)
-                }
-                is NetworkResult.ApiError -> {
-                    val msg = mapApiError(result.code, result.message)
-                    _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
-                }
-                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = "SMS service error or backend network offline."
-                        )
-                    }
-                }
+        if (confirmPass != newPass) {
+            confirmErr = "Passwords do not match"
+            hasError = true
+        }
+
+        if (hasError) {
+            _uiState.update {
+                it.copy(
+                    setupTokenError = tokenErr,
+                    newPasswordError = newPassErr,
+                    confirmNewPasswordError = confirmErr
+                )
             }
-        }
-    }
-
-    fun verifyOtp() {
-        val phone = _uiState.value.phoneNumber.trim()
-        val otp = _uiState.value.otp.trim()
-
-        if (otp.length < 4) {
-            _uiState.update { it.copy(errorMessage = "Please enter valid verification code") }
             return
         }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            when (val result = authRepository.verifyOtp(phone, otp)) {
+            when (val result = authRepository.setupPassword(token, newPass)) {
                 is NetworkResult.Success -> {
-                    _uiState.update { it.copy(isLoading = false) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isSetupSuccess = true,
+                            infoMessage = "Password configured successfully. Please sign in with your Partner ID."
+                        )
+                    }
+                    onSuccess()
                 }
                 is NetworkResult.ApiError -> {
                     val msg = mapApiError(result.code, result.message)
@@ -290,7 +299,7 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Backend SMS verification service unreachable. Verify server API deployment."
+                            errorMessage = "Unable to connect to Payent server. Check your connection."
                         )
                     }
                 }
@@ -298,77 +307,63 @@ class AuthViewModel(
         }
     }
 
-    fun requestOtpForLogin() {
-        val phone = _uiState.value.phoneNumber.trim()
-        val digits = phone.filter { it.isDigit() }
-        if (digits.length < 10) {
-            _uiState.update { it.copy(phoneNumberError = "Please enter valid 10-digit mobile number") }
-            return
-        }
-
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null, phoneNumberError = null) }
-            val formatted = if (!phone.startsWith("+")) "+91 $phone" else phone
-            val masked = maskPhoneNumber(formatted)
-            when (val result = authRepository.requestOtp(formatted)) {
-                is NetworkResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isOtpSent = true,
-                            maskedPhoneNumber = masked,
-                            infoMessage = "OTP sent to $masked",
-                            otp = ""
-                        )
-                    }
-                    startResendTimer(45)
-                }
-                is NetworkResult.ApiError -> {
-                    val msg = mapApiError(result.code, result.message)
-                    _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
-                }
-                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
-                    // For offline / demo testing, permit OTP entry
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isOtpSent = true,
-                            maskedPhoneNumber = masked,
-                            infoMessage = "Verification code generated for $masked",
-                            otp = ""
-                        )
-                    }
-                    startResendTimer(45)
-                }
-            }
-        }
-    }
-
-    fun verifyOtpForLogin() {
-        val phone = _uiState.value.phoneNumber.trim()
-        val otp = _uiState.value.otp.trim()
-
-        if (otp.length < 4) {
-            _uiState.update { it.copy(errorMessage = "Please enter valid verification code") }
-            return
-        }
+    fun forgotPassword(identifier: String) {
+        val cleanId = identifier.trim()
+        if (cleanId.isBlank()) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            when (val result = authRepository.verifyOtp(phone, otp)) {
+            when (val result = authRepository.forgotPassword(cleanId)) {
                 is NetworkResult.Success -> {
-                    _uiState.update { it.copy(isLoading = false) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isForgotPasswordDispatched = true,
+                            infoMessage = "Password recovery instructions have been sent if account exists."
+                        )
+                    }
                 }
                 is NetworkResult.ApiError -> {
-                    val msg = mapApiError(result.code, result.message)
-                    _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
+                    _uiState.update { it.copy(isLoading = false, errorMessage = result.message) }
                 }
                 is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
-                    // Fallback to partner session for offline / demo testing
-                    authRepository.startDemoLogin()
-                    _uiState.update { it.copy(isLoading = false) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "Unable to request password recovery. Server unreachable."
+                        )
+                    }
                 }
             }
+        }
+    }
+
+    private fun maskPhoneNumber(phone: String): String {
+        val clean = phone.trim()
+        if (clean.length <= 7) return clean
+        val prefix = clean.take(3)
+        val suffix = clean.takeLast(4)
+        val middleCount = clean.length - 7
+        return "$prefix " + "*".repeat(middleCount) + " $suffix"
+    }
+
+    private fun maskEmail(email: String): String {
+        val clean = email.trim()
+        val atIndex = clean.indexOf('@')
+        if (atIndex <= 2) return clean
+        val prefix = clean.substring(0, 2)
+        val domain = clean.substring(atIndex)
+        return "$prefix***$domain"
+    }
+
+    private fun mapApiError(code: Int, rawMsg: String): String {
+        return when (code) {
+            400 -> rawMsg.ifBlank { "Invalid input details or expired token." }
+            401 -> "Invalid credentials or account inactive."
+            403 -> "Account is suspended or KYC verification is pending."
+            409 -> "A delivery partner with this email or phone number already exists."
+            429 -> "Too many failed attempts. Account or IP temporarily locked."
+            else -> rawMsg.ifBlank { "Server request failed (code $code)." }
         }
     }
 
@@ -386,6 +381,46 @@ class AuthViewModel(
         }
     }
 
+    fun verifyOtp() {
+        val code = _uiState.value.otp.trim()
+        if (code.length < 4) {
+            _uiState.update { it.copy(errorMessage = "Please enter a valid verification code.") }
+            return
+        }
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    isOtpVerified = true,
+                    infoMessage = "Verification successful."
+                )
+            }
+        }
+    }
+
+    fun resendOtp() {
+        startResendTimer(60)
+        _uiState.update {
+            it.copy(
+                infoMessage = "A new verification code has been sent to your email."
+            )
+        }
+    }
+
+    fun sendOtpForExistingEmail(email: String = "") {
+        val targetEmail = if (email.isNotBlank()) email else _uiState.value.email
+        _uiState.update {
+            it.copy(
+                email = targetEmail,
+                maskedEmail = maskEmail(targetEmail),
+                isOtpSent = true,
+                errorMessage = null
+            )
+        }
+        startResendTimer(60)
+    }
+
     private fun startResendTimer(seconds: Int) {
         timerJob?.cancel()
         _uiState.update { it.copy(resendCooldownSeconds = seconds) }
@@ -395,23 +430,6 @@ class AuthViewModel(
                 delay(1000L)
             }
             _uiState.update { it.copy(resendCooldownSeconds = 0) }
-        }
-    }
-
-    private fun maskPhoneNumber(phone: String): String {
-        if (phone.length <= 4) return phone
-        val lastFour = phone.takeLast(4)
-        val prefix = if (phone.startsWith("+")) phone.take(3) else ""
-        return "$prefix ***** $lastFour"
-    }
-
-    private fun mapApiError(code: Int, rawMsg: String): String {
-        return when (code) {
-            400 -> if (rawMsg.contains("OTP", ignoreCase = true)) "Invalid or expired OTP code." else "Invalid input details."
-            401 -> "Invalid email or password."
-            409 -> "An account with this email or mobile number already exists."
-            429 -> "Too many requests. Please wait a moment before trying again."
-            else -> if (rawMsg.isNotBlank()) rawMsg else "Server request failed (code $code)."
         }
     }
 

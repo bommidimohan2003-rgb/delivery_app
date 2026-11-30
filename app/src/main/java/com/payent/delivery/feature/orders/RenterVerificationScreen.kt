@@ -77,15 +77,24 @@ fun RenterVerificationScreen(
     onNavigateToHelp: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val order = uiState.selectedOrderForDetails
+    if (order == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected", color = Color.Gray)
+        }
+        return
+    }
 
-    val isOtpVerified = uiState.isRenterOtpVerified || order.status == OrderStatus.RENTER_OTP_DEMO_COMPLETED
-    val isPinVerified = uiState.isRenterPinSimulated || order.status == OrderStatus.DELIVERY_DEMO_COMPLETED || order.status == OrderStatus.DELIVERED
+    val isOtpVerified = order.status == OrderStatus.CUSTOMER_REACHED || order.status == OrderStatus.DELIVERED
+    val isPinVerified = order.status == OrderStatus.DELIVERED
 
     var hasArrived by remember {
         mutableStateOf(
             uiState.isArrivedAtRenter ||
-            order.status == OrderStatus.ARRIVED_AT_RENTER ||
+            order.status == OrderStatus.CUSTOMER_REACHED ||
             isOtpVerified ||
             isPinVerified
         )
@@ -152,17 +161,6 @@ fun RenterVerificationScreen(
                             fontSize = 12.sp
                         )
                     )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Demo Autofill Helper
-                OutlinedButton(
-                    onClick = { viewModel.simulateRenterOtpFilled() },
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF111111))
-                ) {
-                    Text("Fill Demo OTP (654321)", style = MaterialTheme.typography.labelMedium)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -235,7 +233,7 @@ fun RenterVerificationScreen(
                             .padding(10.dp)
                     ) {
                         Text(
-                            text = "Demo Simulation: In demo mode, simulate the customer confirming delivery with PIN '0821' in their Payent app.",
+                            text = "Awaiting customer confirmation in the Payent mobile app.",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color(0xFF626773)
                         )

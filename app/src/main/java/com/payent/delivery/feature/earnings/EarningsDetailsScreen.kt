@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.payent.delivery.core.ui.components.DemoModeBanner
 import com.payent.delivery.core.ui.components.PayentCard
 import com.payent.delivery.core.ui.components.PayentSecondaryButton
 import com.payent.delivery.core.ui.components.StatusTag
@@ -89,7 +88,7 @@ fun EarningsDetailsScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = point?.dateFullText ?: "Selected Period (Demo Data)",
+                        text = point?.dateFullText ?: "Selected Period",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -100,7 +99,6 @@ fun EarningsDetailsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                StatusTag(text = "DEMO DATA", color = StatusSuccess)
             }
         }
 
@@ -145,7 +143,7 @@ fun EarningsDetailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Net Demo Earnings",
+                        text = "Net Earnings",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground

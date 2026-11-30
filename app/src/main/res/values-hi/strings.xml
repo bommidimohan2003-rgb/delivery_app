@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">पेयंट डिलीवरी</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">होम</string>
+    <string name="nav_orders">ऑर्डर</string>
+    <string name="nav_earnings">मेरी कमाई</string>
+    <string name="nav_profile">प्रोफाइल</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="welcome_title">पेयंट डिलीवरी</string>
+    <string name="welcome_subtitle">पार्टनर पोर्टल</string>
+    <string name="welcome_desc">स्थानीय पेयंट विक्रेताओं के लिए किराए के उपकरण और इलेक्ट्रॉनिक्स डिलीवर करें। लचीले घंटे और स्वचालित साप्ताहिक भुगतान।</string>
+    <string name="benefit_flexible_hours">लचीले घंटे</string>
+    <string name="benefit_local_deliveries">स्थानीय डिलीवरी</string>
+    <string name="benefit_weekly_payouts">साप्ताहिक भुगतान</string>
+    <string name="btn_create_account">पार्टनर खाता बनाएं</string>
+    <string name="btn_sign_in_existing">मौजूदा खाते में साइन इन करें</string>
+    <string name="sign_in_title">डिलीवरी पार्टनर साइन इन</string>
+    <string name="partner_id_hint">डिलीवरी पार्टनर आईडी</string>
+    <string name="password_hint">पासवर्ड</string>
+    <string name="forgot_password">पासवर्ड भूल गए?</string>
+    <string name="btn_sign_in">साइन इन करें</string>
+    <string name="no_account_register">खाता नहीं है? रजिस्टर करें →</string>
+    <string name="register_title">पार्टनर खाता बनाएं</string>
+    <string name="register_subtitle">पेयंट डिलीवरी ऑर्डर स्वीकार करने के लिए रजिस्टर करें।</string>
+
+    <!-- Orders & Delivery -->
+    <string name="tab_available">उपलब्ध</string>
+    <string name="tab_in_progress">प्रगति पर</string>
+    <string name="tab_completed">पूर्ण</string>
+    <string name="accept_order">ऑर्डर स्वीकार करें</string>
+    <string name="start_navigation">नेविगेशन शुरू करें</string>
+    <string name="arrived_at_vendor">विक्रेता के पास पहुंचे</string>
+    <string name="arrived_at_renter">ग्राहक के पास पहुंचे</string>
+    <string name="request_secret_pin">गुप्त पिन का अनुरोध करें</string>
+    <string name="request_otp">OTP का अनुरोध करें</string>
+    <string name="verify_otp">OTP सत्यापित करें</string>
+    <string name="pickup_completed">पिकअप पूर्ण हुआ</string>
+    <string name="delivery_completed">डिलीवरी पूर्ण हुई</string>
+    <string name="product_inspection">उत्पाद निरीक्षण</string>
+    <string name="report_problem">समस्या दर्ज करें</string>
+
+    <!-- Earnings & Payouts -->
+    <string name="total_earnings_today">आज की कुल कमाई</string>
+    <string name="total_earnings_weekly">इस सप्ताह की कुल कमाई</string>
+    <string name="total_earnings_monthly">इस माह की कुल कमाई</string>
+    <string name="payout_schedule_info">प्रत्येक गुरुवार स्वचालित साप्ताहिक भुगतान</string>
+    <string name="completed_trips">पूर्ण की गई डिलीवरी</string>
+
+    <!-- Profile & KYC -->
+    <string name="edit_profile">प्रोफाइल संपादित करें</string>
+    <string name="complete_kyc">KYC सत्यापन पूर्ण करें</string>
+    <string name="my_delivery_details">मेरी डिलीवरी विवरण</string>
+    <string name="kyc_under_review">KYC समीक्षाधीन है</string>
+    <string name="kyc_verified">KYC सत्यापित</string>
+    <string name="kyc_rejected">KYC पर ध्यान देने की आवश्यकता है</string>
+    <string name="status_online">ऑनलाइन</string>
+    <string name="status_offline">ऑफलाइन</string>
+    <string name="sign_out">साइन आउट करें</string>
+
+    <!-- Settings -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="appearance_theme">थीम</string>
+    <string name="theme_dark">डार्क थीम</string>
+    <string name="theme_light">लाइट थीम</string>
+    <string name="theme_system">सिस्टम डिफॉल्ट</string>
+    <string name="language_preference">ऐप भाषा प्राथमिकता</string>
+    <string name="notifications_title">ऑर्डर असाइनमेंट अलर्ट</string>
+</resources>

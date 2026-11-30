@@ -37,5 +37,6 @@ enum class SupportCategory {
     ORDERS,
     PICKUP,
     DELIVERY,
-    EARNINGS_PAYMENTS
+    EARNINGS_PAYMENTS,
+    OTHER
 }

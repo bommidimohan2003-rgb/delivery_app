@@ -39,33 +39,17 @@ class ProfileAccountRedesignTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     private val samplePartner = DeliveryPartner(
-        id = "demo_partner",
-        name = "Mohan B",
+        id = "partner_123",
+        name = "Test Partner",
         phoneNumber = "+91 98765 43210",
-        email = "mohanb@gmail.com",
-        address = "123, 4th Street, Gachibowli",
+        email = "partner@example.com",
+        address = "123 Test Street",
         pincode = "500032",
         isOnline = true,
         kycStatus = KycStatus.NOT_STARTED
     )
 
-    private val fakeAuthRepository = object : AuthRepository {
-        override val authStateFlow: Flow<AuthState> = MutableStateFlow(
-            AuthState.Authenticated(
-                partnerId = samplePartner.id,
-                name = samplePartner.name,
-                phoneNumber = samplePartner.phoneNumber
-            )
-        )
-        override suspend fun register(fullName: String, email: String, phoneNumber: String, password: String) =
-            NetworkResult.Success(AuthResponseDto("1", fullName))
-        override suspend fun login(email: String, password: String) = NetworkResult.Success(samplePartner)
-        override suspend fun startDemoLogin() = NetworkResult.Success(samplePartner)
-        override suspend fun requestOtp(phoneNumber: String) = NetworkResult.Success(true)
-        override suspend fun verifyOtp(phoneNumber: String, otp: String) = NetworkResult.Success(samplePartner)
-        override suspend fun getPartnerProfile() = NetworkResult.Success(samplePartner)
-        override suspend fun logout() = NetworkResult.Success(true)
-    }
+    private val fakeAuthRepository = object : com.payent.delivery.testutil.FakeAuthRepository(samplePartner) {}
 
     @Before
     fun setUp() {
@@ -82,11 +66,9 @@ class ProfileAccountRedesignTest {
         val viewModel = ProfileViewModel(fakeAuthRepository)
         val state = viewModel.uiState.value
 
-        assertEquals("Mohan B", state.partner?.name)
+        assertEquals("Test Partner", state.partner?.name)
         assertEquals("+91 98765 43210", state.partner?.phoneNumber)
-        assertEquals("mohanb@gmail.com", state.partner?.email)
-        assertEquals("123, 4th Street, Gachibowli", state.partner?.address)
-        assertEquals("500032", state.partner?.pincode)
+        assertEquals("partner@example.com", state.partner?.email)
 
         // Toggle online status
         viewModel.toggleOnlineStatus(false)
@@ -100,30 +82,16 @@ class ProfileAccountRedesignTest {
         val viewModel = ProfileViewModel(fakeAuthRepository)
         viewModel.initEditProfileForm()
 
-        // Missing full name
-        viewModel.onEditNameChanged("")
+        // Invalid short phone number
+        viewModel.onEditPhoneChanged("123")
         assertFalse(viewModel.saveProfileChanges())
-        assertNotNull(viewModel.uiState.value.editNameError)
+        assertNotNull(viewModel.uiState.value.editPhoneError)
 
-        // Invalid email
-        viewModel.onEditNameChanged("Mohan B")
-        viewModel.onEditEmailChanged("not-an-email")
-        assertFalse(viewModel.saveProfileChanges())
-        assertNotNull(viewModel.uiState.value.editEmailError)
-
-        // Invalid pincode (less than 6 digits)
-        viewModel.onEditEmailChanged("mohanb@gmail.com")
-        viewModel.onEditPincodeChanged("5000")
-        assertFalse(viewModel.saveProfileChanges())
-        assertNotNull(viewModel.uiState.value.editPincodeError)
-
-        // Valid submission
-        viewModel.onEditPincodeChanged("500032")
-        viewModel.onEditAddressChanged("123, 4th Street, Gachibowli")
+        // Valid submission with accepted backend fields (phone + vehicle registration)
+        viewModel.onEditPhoneChanged("+919876543210")
+        viewModel.onEditVehicleRegNumberChanged("KA01AB1234")
         assertTrue(viewModel.saveProfileChanges())
-        assertNull(viewModel.uiState.value.editNameError)
-        assertNull(viewModel.uiState.value.editEmailError)
-        assertNull(viewModel.uiState.value.editPincodeError)
+        assertNull(viewModel.uiState.value.editPhoneError)
         assertEquals("Profile updated successfully.", viewModel.uiState.value.isProfileSaveSuccessMessage)
     }
 
@@ -144,10 +112,10 @@ class ProfileAccountRedesignTest {
         viewModel.selectKycDocument(KycDocumentType.AADHAAR_CARD, "content://aadhaar_uri", "aadhaar_front.jpg")
         viewModel.selectKycDocument(KycDocumentType.BANK_PASSBOOK, "content://bank_uri", "passbook_front.jpg")
 
-        viewModel.submitKycForDemo()
+        viewModel.submitKycDocuments()
         assertNull(viewModel.uiState.value.kycValidationMessage)
-        assertEquals(KycDocumentStatus.SUBMITTED_DEMO, viewModel.uiState.value.kycOverallStatus)
-        assertEquals(KycStatus.SUBMITTED_DEMO, viewModel.uiState.value.partner?.kycStatus)
+        assertEquals(KycDocumentStatus.UNDER_REVIEW, viewModel.uiState.value.kycOverallStatus)
+        assertEquals(KycStatus.SUBMITTED, viewModel.uiState.value.partner?.kycStatus)
     }
 
     @Test
@@ -216,9 +184,9 @@ class ProfileAccountRedesignTest {
         viewModel.selectTicketCategory(SupportCategory.EARNINGS_PAYMENTS)
         viewModel.onDescriptionChanged("My payment for Friday orders has not arrived yet.")
 
-        assertTrue(viewModel.submitDemoTicket())
+        assertTrue(viewModel.submitTicket())
         assertFalse(viewModel.uiState.value.isCreateTicketDialogOpen)
-        assertEquals(4, viewModel.uiState.value.supportTickets.size)
+        assertEquals(1, viewModel.uiState.value.supportTickets.size)
         assertEquals("Payment delay inquiry", viewModel.uiState.value.supportTickets[0].subject)
     }
 }

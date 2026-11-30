@@ -55,14 +55,14 @@ class EarningsViewModel(
             ChartDataPoint(label = "W4", amountRupees = 1980.0, deliveriesCount = 6, dateFullText = "Week 4")
         )
 
-        val samplePayoutHistory = listOf(
+        val defaultPayoutHistory = listOf(
             PayoutRecord(
                 id = "payout_001",
                 reference = "PAYOUT-2026-081",
                 period = "Oct 29 - Nov 04, 2026",
                 amountRupees = 2490.00,
                 scheduledDate = "Thu, Nov 05, 2026",
-                statusText = "PAID (DEMO)"
+                statusText = "PAID"
             ),
             PayoutRecord(
                 id = "payout_002",
@@ -70,7 +70,7 @@ class EarningsViewModel(
                 period = "Oct 22 - Oct 28, 2026",
                 amountRupees = 1850.00,
                 scheduledDate = "Thu, Oct 29, 2026",
-                statusText = "PAID (DEMO)"
+                statusText = "PAID"
             ),
             PayoutRecord(
                 id = "payout_003",
@@ -78,7 +78,7 @@ class EarningsViewModel(
                 period = "Oct 15 - Oct 21, 2026",
                 amountRupees = 2100.00,
                 scheduledDate = "Thu, Oct 22, 2026",
-                statusText = "PAID (DEMO)"
+                statusText = "PAID"
             )
         )
     }
@@ -94,7 +94,7 @@ class EarningsViewModel(
                 nextPayoutDateText = nextThursdayText,
                 chartDataPoints = sampleWeeklyPoints,
                 selectedDataPoint = sampleWeeklyPoints[3],
-                payoutHistory = samplePayoutHistory,
+                payoutHistory = defaultPayoutHistory,
                 selectedDailyDate = today
             )
         }
@@ -782,7 +782,7 @@ class EarningsViewModel(
                                 monthlyEarnings = 7020.0,
                                 completedDeliveriesCount = 5,
                                 nextPayoutDate = _uiState.value.nextPayoutDateText,
-                                payoutStatus = "SCHEDULED (DEMO)"
+                                payoutStatus = "SCHEDULED"
                             )
                         )
                     }

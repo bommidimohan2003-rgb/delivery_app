@@ -50,12 +50,6 @@ fun PayentApp(appContainer: AppContainer) {
     PayentDeliveryTheme(darkTheme = isDark) {
         val authState by appContainer.authRepository.authStateFlow.collectAsState(initial = AuthState.Unauthenticated)
         val coroutineScope = rememberCoroutineScope()
-        // Pre-warm session in background during splash so Home is ready with data upon finish
-        androidx.compose.runtime.LaunchedEffect(Unit) {
-            if (authState !is AuthState.Authenticated) {
-                appContainer.authRepository.startDemoLogin()
-            }
-        }
 
         var isSplashFinished by remember { mutableStateOf(false) }
         if (!isSplashFinished) {

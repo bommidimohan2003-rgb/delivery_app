@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.payent.delivery.core.ui.components.DemoModeBanner
 import com.payent.delivery.core.ui.components.PayentCard
 import com.payent.delivery.core.ui.components.PayentSecondaryButton
 
@@ -115,7 +114,7 @@ fun PrivacyInfoScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "In this demo build, authentication tokens and session preferences are stored locally on your device using Android Keystore backed EncryptedSharedPreferences. No personal identity data or document images are transmitted to an external server.",
+                    text = "Authentication tokens and session preferences are stored securely on your device using Android Keystore backed EncryptedSharedPreferences.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

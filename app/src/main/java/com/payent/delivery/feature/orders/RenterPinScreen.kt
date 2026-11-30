@@ -80,7 +80,16 @@ fun RenterPinScreen(
     onNavigateToHelp: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val order = uiState.selectedOrderForDetails ?: OrdersViewModel.sampleDemoOrders.first()
+    val order = uiState.selectedOrderForDetails
+    if (order == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("No order selected")
+        }
+        return
+    }
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
 
@@ -102,9 +111,6 @@ fun RenterPinScreen(
     val primaryBtnText = if (isDark) PrimaryBlack else Color.White
     val disabledBtnBg = if (isDark) DarkSurfaceVariant else Color(0xFFE5E7EB)
     val disabledBtnText = if (isDark) DarkBorderSubtle else Color(0xFF9CA3AF)
-    val demoBtnBg = if (isDark) DarkSurfaceVariant else Color(0xFFF3F4F6)
-    val demoBtnBorder = if (isDark) DarkBorderSubtle else Color(0xFFE5E7EB)
-    val demoBtnText = if (isDark) TextSecondaryDark else Color(0xFF4B5563)
     val outlinedBtnBg = if (isDark) DarkSurface else Color.White
     val outlinedBtnBorder = if (isDark) DarkBorder else Color(0xFFD1D5DB)
     val outlinedBtnText = if (isDark) TextPrimaryDark else Color(0xFF111827)
@@ -301,10 +307,7 @@ fun RenterPinScreen(
                                 .clickable(enabled = !isRequestingPin && !uiState.hasOpenProblemReport) {
                                     coroutineScope.launch {
                                         isRequestingPin = true
-                                        delay(900)
                                         pinRequestSent = true
-                                        delay(1000)
-                                        viewModel.quickFillDemoCustomerPin()
                                         isRequestingPin = false
                                     }
                                 },
@@ -347,30 +350,6 @@ fun RenterPinScreen(
                                     )
                                 }
                             }
-                        }
-
-                        // Demo simulation chip for customer PIN approval
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(demoBtnBg)
-                                .border(1.dp, demoBtnBorder, RoundedCornerShape(8.dp))
-                                .clickable {
-                                    viewModel.quickFillDemoCustomerPin()
-                                }
-                                .padding(vertical = 8.dp, horizontal = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "Simulate Customer App Approval",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 11.sp,
-                                    color = demoBtnText
-                                )
-                            )
                         }
                     } else {
                         // Secret PIN Verified confirmation row

@@ -7,7 +7,8 @@ object AppConstants {
     const val NETWORK_TIMEOUT_SECONDS: Long = 30L
     const val PREFS_SESSION_NAME: String = "payent_delivery_session"
 
-    // Configuration Placeholder Info
-    const val DEV_BASE_URL_EXAMPLE: String = "http://10.0.2.2:8000/api/v1/"
-    const val PROD_BASE_URL_EXAMPLE: String = "https://api.payent.com/v1/"
+    // Configuration Placeholder Info (Server Root)
+    const val DEV_BASE_URL_EXAMPLE: String = "http://10.0.2.2:8000/"
+    const val STAGING_BASE_URL_EXAMPLE: String = "https://staging-api.payent.in/"
+    const val PROD_BASE_URL_EXAMPLE: String = "https://api.payent.in/"
 }

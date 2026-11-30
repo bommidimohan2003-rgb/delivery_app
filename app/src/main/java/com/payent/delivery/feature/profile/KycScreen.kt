@@ -109,8 +109,6 @@ fun KycScreen(
                 val fileName = uri.lastPathSegment ?: "document_photo.jpg"
                 viewModel.selectKycDocument(type, uri.toString(), fileName)
                 Toast.makeText(context, "Document selected", Toast.LENGTH_SHORT).show()
-            } else {
-                viewModel.selectKycDocument(type, "sample_local_uri.jpg", "sample_doc.jpg")
             }
         }
     }
@@ -164,7 +162,7 @@ fun KycScreen(
             val currentKycStatus = uiState.partner?.kycStatus ?: KycStatus.NOT_STARTED
 
             when (currentKycStatus) {
-                KycStatus.DOCUMENTS_SUBMITTED, KycStatus.PENDING, KycStatus.SUBMITTED_DEMO -> {
+                KycStatus.DOCUMENTS_SUBMITTED, KycStatus.PENDING -> {
                     // CONFIRMATION VIEW (State: Submitted / Under Review)
                     KycSubmittedConfirmationView(
                         uiState = uiState,
@@ -1054,8 +1052,7 @@ private fun KycDocumentCard(
     isDark: Boolean,
     onUploadClick: () -> Unit
 ) {
-    val isUploaded = document?.status == KycDocumentStatus.SELECTED_LOCALLY ||
-            document?.status == KycDocumentStatus.SUBMITTED_DEMO
+    val isUploaded = document?.status == KycDocumentStatus.SELECTED_LOCALLY
 
     Box(
         modifier = Modifier

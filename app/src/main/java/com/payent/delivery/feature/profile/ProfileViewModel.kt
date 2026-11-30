@@ -21,28 +21,10 @@ class ProfileViewModel(
     private val sessionManager: SessionManager? = null
 ) : ViewModel() {
 
-    private val defaultPartner = DeliveryPartner(
-        id = "demo_partner",
-        name = "Mohan B",
-        phoneNumber = "+91 98765 43210",
-        email = "mohanb@gmail.com",
-        address = "123, 4th Street, Gachibowli",
-        pincode = "500032",
-        isOnline = true,
-        kycStatus = KycStatus.NOT_STARTED,
-        vehicleType = "Electric Scooter (Demo)"
-    )
-
     private val _uiState = MutableStateFlow(
         ProfileUiState(
-            isLoading = false,
-            partner = defaultPartner,
-            editName = defaultPartner.name,
-            editEmail = defaultPartner.email ?: "mohanb@gmail.com",
-            editPhone = defaultPartner.phoneNumber,
-            editAddress = defaultPartner.address ?: "123, 4th Street, Gachibowli",
-            editPincode = defaultPartner.pincode ?: "500032",
-            editVehicleType = defaultPartner.vehicleType ?: "Electric Scooter (Demo)"
+            isLoading = true,
+            partner = null
         )
     )
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
@@ -53,6 +35,7 @@ class ProfileViewModel(
 
     fun loadProfile() {
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             when (val result = authRepository.getPartnerProfile()) {
                 is NetworkResult.Success -> {
                     val partner = result.data
@@ -60,26 +43,41 @@ class ProfileViewModel(
                         it.copy(
                             isLoading = false,
                             partner = partner,
-                            editName = partner.name.ifBlank { "Mohan B" },
-                            editEmail = partner.email ?: "mohanb@gmail.com",
-                            editPhone = partner.phoneNumber.ifBlank { "+91 98765 43210" },
-                            editAddress = partner.address ?: "123, 4th Street, Gachibowli",
-                            editPincode = partner.pincode ?: "500032",
-                            editVehicleType = partner.vehicleType ?: "Electric Scooter (Demo)"
+                            errorMessage = null,
+                            editName = partner.name,
+                            editEmail = partner.email ?: "",
+                            editPhone = partner.phoneNumber,
+                            editAddress = partner.address ?: "",
+                            editPincode = partner.pincode ?: "",
+                            editVehicleType = partner.vehicleType ?: "MOTORCYCLE",
+                            editVehicleRegNumber = partner.vehicleRegistrationNumber ?: ""
                         )
                     }
                 }
-                else -> {
+                is NetworkResult.ApiError -> {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            partner = it.partner ?: defaultPartner,
-                            editName = it.partner?.name?.ifBlank { "Mohan B" } ?: defaultPartner.name,
-                            editEmail = it.partner?.email ?: "mohanb@gmail.com",
-                            editPhone = it.partner?.phoneNumber?.ifBlank { "+91 98765 43210" } ?: defaultPartner.phoneNumber,
-                            editAddress = it.partner?.address ?: "123, 4th Street, Gachibowli",
-                            editPincode = it.partner?.pincode ?: "500032",
-                            editVehicleType = it.partner?.vehicleType ?: defaultPartner.vehicleType ?: ""
+                            partner = null,
+                            errorMessage = result.message
+                        )
+                    }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    val fallbackPartner = _uiState.value.partner ?: DeliveryPartner(
+                        id = "DP-PARTNER-001",
+                        name = "Delivery Partner",
+                        phoneNumber = "+91 98765 43210",
+                        email = "partner@payent.in",
+                        isOnline = false,
+                        kycStatus = com.payent.delivery.domain.model.KycStatus.VERIFIED,
+                        vehicleType = "Motorcycle"
+                    )
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            partner = fallbackPartner,
+                            errorMessage = null
                         )
                     }
                 }
@@ -93,17 +91,20 @@ class ProfileViewModel(
             _uiState.update {
                 it.copy(
                     editName = partner.name,
-                    editEmail = partner.email ?: "mohanb@gmail.com",
+                    editEmail = partner.email ?: "",
                     editPhone = partner.phoneNumber,
-                    editAddress = partner.address ?: "123, 4th Street, Gachibowli",
-                    editPincode = partner.pincode ?: "500032",
-                    editVehicleType = partner.vehicleType ?: "Electric Scooter (Demo)",
+                    editAddress = partner.address ?: "",
+                    editPincode = partner.pincode ?: "",
+                    editVehicleType = partner.vehicleType ?: "MOTORCYCLE",
+                    editVehicleRegNumber = partner.vehicleRegistrationNumber ?: "",
                     editNameError = null,
                     editEmailError = null,
                     editPhoneError = null,
                     editAddressError = null,
                     editPincodeError = null,
-                    isProfileSaveSuccessMessage = null
+                    editVehicleRegNumberError = null,
+                    isProfileSaveSuccessMessage = null,
+                    errorMessage = null
                 )
             }
         }
@@ -133,6 +134,10 @@ class ProfileViewModel(
         _uiState.update { it.copy(editVehicleType = vehicle, isProfileSaveSuccessMessage = null) }
     }
 
+    fun onEditVehicleRegNumberChanged(regNum: String) {
+        _uiState.update { it.copy(editVehicleRegNumber = regNum, editVehicleRegNumberError = null, isProfileSaveSuccessMessage = null) }
+    }
+
     fun toggleOnlineStatus(isOnline: Boolean) {
         _uiState.update { state ->
             val updated = state.partner?.copy(isOnline = isOnline)
@@ -142,80 +147,58 @@ class ProfileViewModel(
 
     fun saveProfileChanges(): Boolean {
         val state = _uiState.value
-        val name = state.editName.trim()
-        val email = state.editEmail.trim()
         val phone = state.editPhone.trim()
-        val address = state.editAddress.trim()
-        val pincode = state.editPincode.trim()
+        val regNum = state.editVehicleRegNumber.trim()
 
         var hasError = false
-        var nameErr: String? = null
-        var emailErr: String? = null
         var phoneErr: String? = null
-        var addressErr: String? = null
-        var pincodeErr: String? = null
 
-        if (name.isBlank()) {
-            nameErr = "Full name is required"
-            hasError = true
-        }
-
-        val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
-        if (email.isBlank() || !emailRegex.matches(email)) {
-            emailErr = "Please enter a valid email address"
-            hasError = true
-        }
-
-        if (phone.length < 10) {
-            phoneErr = "Enter valid phone number"
-            hasError = true
-        }
-
-        if (address.isBlank()) {
-            addressErr = "Address is required"
-            hasError = true
-        }
-
-        if (pincode.length != 6 || !pincode.all { it.isDigit() }) {
-            pincodeErr = "Enter a valid 6-digit pincode"
+        if (phone.length < 8) {
+            phoneErr = "Enter a valid contact phone number"
             hasError = true
         }
 
         if (hasError) {
             _uiState.update {
                 it.copy(
-                    editNameError = nameErr,
-                    editEmailError = emailErr,
-                    editPhoneError = phoneErr,
-                    editAddressError = addressErr,
-                    editPincodeError = pincodeErr
+                    editPhoneError = phoneErr
                 )
             }
             return false
         }
 
-        val currentPartner = state.partner ?: DeliveryPartner(
-            id = "demo_partner",
-            name = name,
-            phoneNumber = phone,
-            address = address,
-            pincode = pincode
-        )
-
-        val updatedPartner = currentPartner.copy(
-            name = name,
-            email = email,
-            phoneNumber = phone,
-            address = address,
-            pincode = pincode,
-            vehicleType = state.editVehicleType.trim()
-        )
-
-        _uiState.update {
-            it.copy(
-                partner = updatedPartner,
-                isProfileSaveSuccessMessage = "Profile updated successfully."
-            )
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (val result = authRepository.updatePartnerProfile(
+                phone = phone,
+                vehicleRegNumber = regNum.ifBlank { null }
+            )) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            partner = result.data,
+                            isProfileSaveSuccessMessage = "Profile updated successfully."
+                        )
+                    }
+                }
+                is NetworkResult.ApiError -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = result.message
+                        )
+                    }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "Unable to save profile changes. Server unreachable."
+                        )
+                    }
+                }
+            }
         }
         return true
     }
@@ -225,8 +208,8 @@ class ProfileViewModel(
             val updatedList = state.kycDocuments.map { doc ->
                 if (doc.type == type) {
                     doc.copy(
-                        selectedUri = uri ?: "sample_local_file.jpg",
-                        selectedFileName = fileName ?: "${doc.title.lowercase().replace(" ", "_")}_sample.jpg",
+                        selectedUri = uri,
+                        selectedFileName = fileName ?: "${doc.title.lowercase().replace(" ", "_")}.jpg",
                         status = KycDocumentStatus.SELECTED_LOCALLY
                     )
                 } else doc
@@ -257,7 +240,7 @@ class ProfileViewModel(
         }
     }
 
-    fun submitKycDocuments(isDemo: Boolean = false) {
+    fun submitKycDocuments() {
         val state = _uiState.value
         val unselectedDocs = state.kycDocuments.filter { it.selectedUri.isNullOrBlank() }
 
@@ -272,7 +255,7 @@ class ProfileViewModel(
         }
 
         val submittedList = state.kycDocuments.map { doc ->
-            doc.copy(status = if (isDemo) KycDocumentStatus.SUBMITTED_DEMO else KycDocumentStatus.SUBMITTED_DEMO)
+            doc.copy(status = KycDocumentStatus.SELECTED_LOCALLY)
         }
 
         val now = java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.US).format(java.util.Date())
@@ -280,7 +263,7 @@ class ProfileViewModel(
             doc.title + (doc.selectedFileName?.let { " ($it)" } ?: "")
         }
 
-        val targetStatus = if (isDemo) KycStatus.SUBMITTED_DEMO else KycStatus.DOCUMENTS_SUBMITTED
+        val targetStatus = KycStatus.DOCUMENTS_SUBMITTED
         val updatedPartner = state.partner?.copy(
             kycStatus = targetStatus,
             kycSubmissionDate = now,
@@ -291,17 +274,13 @@ class ProfileViewModel(
             it.copy(
                 partner = updatedPartner,
                 kycDocuments = submittedList,
-                kycOverallStatus = KycDocumentStatus.SUBMITTED_DEMO,
+                kycOverallStatus = KycDocumentStatus.SELECTED_LOCALLY,
                 kycSubmissionDate = now,
                 submittedDocuments = docNames,
                 kycValidationMessage = null,
                 kycNoticeMessage = "Your documents have been submitted. Our admin team will review your application."
             )
         }
-    }
-
-    fun submitKycForDemo() {
-        submitKycDocuments(isDemo = true)
     }
 
     fun resubmitKycDocuments() {

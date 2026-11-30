@@ -9,6 +9,7 @@ data class ProfileUiState(
     val partner: DeliveryPartner? = null,
     val isLoading: Boolean = false,
     val isLoggingOut: Boolean = false,
+    val errorMessage: String? = null,
     val appVersion: String = "1.0.0 (Phase 3)",
 
     // Edit Profile Form State
@@ -18,11 +19,13 @@ data class ProfileUiState(
     val editAddress: String = "",
     val editPincode: String = "",
     val editVehicleType: String = "",
+    val editVehicleRegNumber: String = "",
     val editNameError: String? = null,
     val editEmailError: String? = null,
     val editPhoneError: String? = null,
     val editAddressError: String? = null,
     val editPincodeError: String? = null,
+    val editVehicleRegNumberError: String? = null,
     val isProfileSaveSuccessMessage: String? = null,
 
     // KYC Form State

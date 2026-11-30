@@ -45,18 +45,7 @@ class KycAndEarningsRedesignTest {
         kycStatus = KycStatus.NOT_STARTED
     )
 
-    private val fakeAuthRepository = object : AuthRepository {
-        override val authStateFlow = flowOf(com.payent.delivery.domain.model.AuthState.Unauthenticated)
-        override suspend fun register(fullName: String, email: String, phoneNumber: String, password: String) =
-            NetworkResult.Success(com.payent.delivery.data.remote.dto.AuthResponseDto(token = "tok", partnerId = "DP-10042"))
-        override suspend fun login(email: String, password: String) =
-            NetworkResult.Success(fakeDeliveryPartner)
-        override suspend fun startDemoLogin() = NetworkResult.Success(fakeDeliveryPartner)
-        override suspend fun requestOtp(phoneNumber: String) = NetworkResult.Success(true)
-        override suspend fun verifyOtp(phoneNumber: String, otp: String) = NetworkResult.Success(fakeDeliveryPartner)
-        override suspend fun getPartnerProfile() = NetworkResult.Success(fakeDeliveryPartner)
-        override suspend fun logout() = NetworkResult.Success(true)
-    }
+    private val fakeAuthRepository = object : com.payent.delivery.testutil.FakeAuthRepository(fakeDeliveryPartner) {}
 
     private val fakeEarningsSummary = EarningsSummary(
         totalEarnings = 5400.0,
@@ -73,14 +62,7 @@ class KycAndEarningsRedesignTest {
             NetworkResult.Success(fakeEarningsSummary)
     }
 
-    private val fakeOrdersRepository = object : OrdersRepository {
-        override suspend fun getAvailableOrders(): NetworkResult<List<Order>> = NetworkResult.Success(emptyList())
-        override suspend fun getActiveOrders(): NetworkResult<List<Order>> = NetworkResult.Success(emptyList())
-        override suspend fun getOrderHistory(): NetworkResult<List<Order>> = NetworkResult.Success(emptyList())
-        override suspend fun acceptOrder(orderId: String): NetworkResult<Order> =
-            NetworkResult.Success(Order("ord_1", "ORD-1", "V", "VA", "DA", "1d", 250.0, OrderStatus.ACCEPTED))
-        override suspend fun updateAvailabilityStatus(isOnline: Boolean): NetworkResult<Boolean> = NetworkResult.Success(true)
-    }
+    private val fakeOrdersRepository = object : com.payent.delivery.testutil.FakeOrdersRepository() {}
 
     @Before
     fun setUp() {

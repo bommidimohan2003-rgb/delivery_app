@@ -1,13 +1,18 @@
 package com.payent.delivery.feature.orders
 
+import com.payent.delivery.data.remote.dto.ActiveDeliveryDto
+import com.payent.delivery.data.remote.dto.AssignmentDto
 import com.payent.delivery.domain.model.KycStatus
 import com.payent.delivery.domain.model.Order
 
 data class OrdersUiState(
     val selectedTab: OrderTab = OrderTab.AVAILABLE,
     val availableOrders: List<Order> = emptyList(),
+    val availableAssignments: List<AssignmentDto> = emptyList(),
     val activeOrders: List<Order> = emptyList(),
     val completedOrders: List<Order> = emptyList(),
+    val activeDelivery: ActiveDeliveryDto? = null,
+    val allowedNextSteps: List<String> = emptyList(),
     val selectedOrderForDetails: Order? = null,
     val showAcceptConfirmationDialog: Boolean = false,
     val orderToAccept: Order? = null,
@@ -31,61 +36,41 @@ data class OrdersUiState(
     val isResolvingLocation: Boolean = false,
     val locationErrorMessage: String? = null,
 
-    // Phase 3 & 4 Pickup & Vendor Handover State (4-Digit Vendor PIN & OTP)
-    val isJourneyStarted: Boolean = false,
-    val isArrivedAtVendor: Boolean = false,
-    val isVendorPinRequestSent: Boolean = false,
-    val isWaitingForVendorPin: Boolean = false,
-    val vendorPinInput: String = "",
-    val isVendorPinMasked: Boolean = true,
-    val isVerifyingVendorPin: Boolean = false,
-    val vendorPinError: String? = null,
-    val isVendorPinSimulated: Boolean = false,
-    val isOtpRequested: Boolean = false,
-    val isVendorOtpSent: Boolean = false,
-    val vendorOtpInput: String = "",
-    val vendorOtpError: String? = null,
-    val isVerifyingVendorOtp: Boolean = false,
-    val isPickupCompleted: Boolean = false,
-    val pickupNoticeMessage: String? = null,
+    // Idempotency & Step Progression State
+    val lastUsedIdempotencyKey: String? = null,
+    val lastFailedAssignmentId: String? = null,
+    val rejectionCooldownMessage: String? = null,
 
-    // Phase 5 & 6 Delivery, Inspection & Problem Reporting State
-    val isDeliveryJourneyStarted: Boolean = false,
-    val isArrivedAtRenter: Boolean = false,
-    val isRenterOtpRequested: Boolean = false,
-    val isRenterOtpSent: Boolean = false,
-    val renterOtpInput: String = "",
-    val renterOtpError: String? = null,
-    val isVerifyingRenterOtp: Boolean = false,
-    val isRenterOtpVerified: Boolean = false,
+    val isProgressingStep: Boolean = false,
+    val activeStepAction: String? = null,
+    val stepIdempotencyKey: String? = null,
+    val stepErrorMessage: String? = null,
 
-    // Inspection Checklist
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+
+    // Legacy Journey Compatibility State
+    val hasOpenProblemReport: Boolean = false,
+    val problemReportSummary: String? = null,
+    val isInspectionMarkedComplete: Boolean = false,
     val isCheckItemProductCorrect: Boolean = false,
     val isCheckItemConditionInspected: Boolean = false,
     val isCheckItemAccessoriesPresent: Boolean = false,
     val isCheckItemMatchesOrder: Boolean = false,
     val isCheckItemRenterInspected: Boolean = false,
-    val isInspectionMarkedComplete: Boolean = false,
-
-    // Problem Report State
-    val selectedProblemCategory: String? = null,
-    val problemDescription: String = "",
-    val problemPhotoUri: String? = null,
-    val problemPhotoFileName: String? = null,
-    val hasOpenProblemReport: Boolean = false,
-    val problemReportSummary: String? = null,
-
-    // Delivery Completion State (4-Digit Customer PIN)
+    val isDeliveryCompleted: Boolean = false,
     val customerPinInput: String = "",
-    val isCustomerPinMasked: Boolean = true,
-    val isVerifyingCustomerPin: Boolean = false,
     val customerPinError: String? = null,
     val isRenterPinSimulated: Boolean = false,
-    val isDeliveryCompleted: Boolean = false,
-    val deliveryNoticeMessage: String? = null,
-
-    val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val isArrivedAtRenter: Boolean = false,
+    val renterOtpInput: String = "",
+    val renterOtpError: String? = null,
+    val isArrivedAtVendor: Boolean = false,
+    val vendorOtpInput: String = "",
+    val vendorOtpError: String? = null,
+    val selectedProblemCategory: String? = null,
+    val problemDescription: String = "",
+    val problemPhotoFileName: String? = null
 )
 
 enum class OrderTab {
