@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -145,8 +147,8 @@ fun SplashScreen(
         val screenWidthDp = maxWidth
         val screenHeightDp = maxHeight
 
-        // Proportional bike dimensions (aspect ratio 950 : 806)
-        val bikeWidthDp = if (screenWidthDp < 380.dp) screenWidthDp * 0.52f else 196.dp
+        // Proportional bike dimensions (aspect ratio 950 : 806) sized to balance the screen
+        val bikeWidthDp = (screenWidthDp * 0.64f).coerceIn(200.dp, 264.dp)
         val bikeHeightDp = bikeWidthDp * (806f / 950f)
 
         // Target centered position
@@ -516,6 +518,30 @@ fun SplashScreen(
                     )
                 }
             }
+        }
+
+        // Subtle grounded footer to balance the lower screen space
+        val footerTextColor = if (isDark) Color(0xFF9CA3AF) else Color(0xFF64748B)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 32.dp)
+                .graphicsLayer {
+                    alpha = 0.45f + (payentAlpha.value * 0.55f)
+                }
+        ) {
+            Text(
+                text = "DELIVERY PARTNER PORTAL",
+                style = TextStyle(
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = footerTextColor,
+                    letterSpacing = 2.sp
+                )
+            )
         }
     }
 }
