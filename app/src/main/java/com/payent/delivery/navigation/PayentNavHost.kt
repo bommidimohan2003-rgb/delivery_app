@@ -297,6 +297,15 @@ fun PayentNavHost(
                         restoreState = true
                     }
                 },
+                onNavigateToEarnings = {
+                    navController.navigate(Screen.Earnings.route) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
                 onNavigateToNotifications = {
                     navController.navigate(Screen.Notifications.route)
                 },

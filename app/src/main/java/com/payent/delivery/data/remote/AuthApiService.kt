@@ -40,6 +40,12 @@ interface AuthApiService {
     @POST("api/delivery-partner/auth/login")
     suspend fun login(@Body request: LoginRequestDto): AuthResponseDto
 
+    @POST("api/delivery-partner/auth/mpin/setup")
+    suspend fun setupMpin(@Body request: com.payent.delivery.data.remote.dto.MpinRequestDto): GenericResponseDto
+
+    @POST("api/delivery-partner/auth/mpin/login")
+    suspend fun loginWithMpin(@Body request: com.payent.delivery.data.remote.dto.MpinRequestDto): AuthResponseDto
+
     @POST("api/delivery-partner/auth/setup-password")
     suspend fun setupPassword(@Body request: SetupPasswordRequestDto): GenericResponseDto
 

@@ -103,13 +103,13 @@ fun ProfileScreen(
     val isDark = MaterialTheme.colorScheme.background == DarkBackground ||
             MaterialTheme.colorScheme.surface == DarkSurface
 
-    // Editorial Palette
-    val screenBg = if (isDark) DarkBackground else Color.White
-    val cardBg = if (isDark) Color(0xFF141414) else Color.White
-    val cardBorder = if (isDark) Color(0xFF282828) else Color(0xFFE5E7EB)
-    val dividerCol = if (isDark) Color(0xFF222222) else Color(0xFFF1F3F5)
+    // Editorial Palette matching #1E1E1E Dark / #FAFAFA Light
+    val screenBg = if (isDark) DarkBackground else Color(0xFFFAFAFA)
+    val cardBg = if (isDark) Color(0xFF242424) else Color.White
+    val cardBorder = if (isDark) Color(0xFF333333) else Color(0xFFE5E7EB)
+    val dividerCol = if (isDark) Color(0xFF2E2E2E) else Color(0xFFF1F3F5)
     val textPrimary = if (isDark) Color.White else Color(0xFF111111)
-    val textSecondary = if (isDark) Color(0xFFAAAAAA) else Color(0xFF6B7280)
+    val textSecondary = if (isDark) Color(0xFFB8B8B8) else Color(0xFF6B7280)
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -340,6 +340,23 @@ fun ProfileScreen(
                             ),
                             color = textSecondary
                         )
+
+                        val addressSummary = listOfNotNull(
+                            partner?.address?.takeIf { it.isNotBlank() },
+                            partner?.pincode?.takeIf { it.isNotBlank() }
+                        ).joinToString(" - ")
+                        if (addressSummary.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = addressSummary,
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontSize = 12.5.sp
+                                ),
+                                color = textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
 
                         Spacer(modifier = Modifier.height(8.dp))
 

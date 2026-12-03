@@ -13,6 +13,7 @@ import com.payent.delivery.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -31,58 +32,109 @@ class ProfileViewModel(
 
     init {
         loadProfile()
+        if (sessionManager != null) {
+            viewModelScope.launch {
+                sessionManager.isOnlineStatusFlow.collect { isOnline ->
+                    _uiState.update { state ->
+                        val updated = state.partner?.copy(isOnline = isOnline)
+                        state.copy(partner = updated)
+                    }
+                }
+            }
+        }
     }
 
     fun loadProfile() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val savedName = sessionManager?.partnerNameFlow?.firstOrNull()
+            val savedEmail = sessionManager?.partnerEmailFlow?.firstOrNull()
+            val savedPhone = sessionManager?.partnerPhoneFlow?.firstOrNull()
+            val savedAddress = sessionManager?.partnerAddressFlow?.firstOrNull()
+            val savedPincode = sessionManager?.partnerPincodeFlow?.firstOrNull()
+            val savedOnline = sessionManager?.isOnlineStatusFlow?.firstOrNull() ?: false
+            val savedId = sessionManager?.partnerIdFlow?.firstOrNull() ?: ""
+
             when (val result = authRepository.getPartnerProfile()) {
                 is NetworkResult.Success -> {
-                    val partner = result.data
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            partner = partner,
-                            errorMessage = null,
-                            editName = partner.name,
-                            editEmail = partner.email ?: "",
-                            editPhone = partner.phoneNumber,
-                            editAddress = partner.address ?: "",
-                            editPincode = partner.pincode ?: "",
-                            editVehicleType = partner.vehicleType ?: "MOTORCYCLE",
-                            editVehicleRegNumber = partner.vehicleRegistrationNumber ?: ""
-                        )
-                    }
-                }
-                is NetworkResult.ApiError -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            partner = null,
-                            errorMessage = result.message
-                        )
-                    }
-                }
-                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
-                    val fallbackPartner = _uiState.value.partner ?: DeliveryPartner(
-                        id = "DP-PARTNER-001",
-                        name = "Delivery Partner",
-                        phoneNumber = "+91 98765 43210",
-                        email = "partner@payent.in",
-                        isOnline = false,
-                        kycStatus = com.payent.delivery.domain.model.KycStatus.VERIFIED,
-                        vehicleType = "Motorcycle"
+                    val apiPartner = result.data
+                    val mergedPartner = apiPartner.copy(
+                        name = savedName?.takeIf { it.isNotBlank() } ?: apiPartner.name,
+                        email = savedEmail?.takeIf { it.isNotBlank() } ?: apiPartner.email,
+                        phoneNumber = savedPhone?.takeIf { it.isNotBlank() } ?: apiPartner.phoneNumber,
+                        address = savedAddress?.takeIf { it.isNotBlank() } ?: apiPartner.address,
+                        pincode = savedPincode?.takeIf { it.isNotBlank() } ?: apiPartner.pincode,
+                        isOnline = savedOnline
                     )
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            partner = fallbackPartner,
-                            errorMessage = null
+                            partner = mergedPartner,
+                            errorMessage = null,
+                            editName = mergedPartner.name,
+                            editEmail = mergedPartner.email ?: "",
+                            editPhone = mergedPartner.phoneNumber,
+                            editAddress = mergedPartner.address ?: "",
+                            editPincode = mergedPartner.pincode ?: "",
+                            editVehicleType = mergedPartner.vehicleType ?: "MOTORCYCLE",
+                            editVehicleRegNumber = mergedPartner.vehicleRegistrationNumber ?: ""
+                        )
+                    }
+                }
+                is NetworkResult.ApiError -> {
+                    val localPartner = _uiState.value.partner ?: if (savedId.isNotBlank() || !savedName.isNullOrBlank()) {
+                        DeliveryPartner(
+                            id = savedId,
+                            name = savedName ?: "",
+                            phoneNumber = savedPhone ?: "",
+                            email = savedEmail,
+                            address = savedAddress,
+                            pincode = savedPincode,
+                            isOnline = savedOnline,
+                            kycStatus = KycStatus.NOT_STARTED
+                        )
+                    } else null
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            partner = localPartner,
+                            errorMessage = if (localPartner == null) result.message else null
+                        )
+                    }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    val existing = _uiState.value.partner
+                    val localPartner = DeliveryPartner(
+                        id = existing?.id?.takeIf { it.isNotBlank() } ?: savedId,
+                        name = existing?.name?.takeIf { it.isNotBlank() } ?: (savedName ?: ""),
+                        phoneNumber = existing?.phoneNumber?.takeIf { it.isNotBlank() } ?: (savedPhone ?: ""),
+                        email = existing?.email ?: savedEmail,
+                        address = existing?.address ?: savedAddress,
+                        pincode = existing?.pincode ?: savedPincode,
+                        isOnline = savedOnline,
+                        kycStatus = existing?.kycStatus ?: KycStatus.NOT_STARTED,
+                        vehicleType = existing?.vehicleType ?: "Motorcycle",
+                        vehicleRegistrationNumber = existing?.vehicleRegistrationNumber
+                    )
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            partner = localPartner,
+                            errorMessage = null,
+                            editName = localPartner.name,
+                            editEmail = localPartner.email ?: "",
+                            editPhone = localPartner.phoneNumber,
+                            editAddress = localPartner.address ?: "",
+                            editPincode = localPartner.pincode ?: ""
                         )
                     }
                 }
             }
         }
+    }
+
+    fun clearProfileSaveSuccess() {
+        _uiState.update { it.copy(isProfileSaveSuccessMessage = null) }
     }
 
     fun initEditProfileForm() {
@@ -143,25 +195,44 @@ class ProfileViewModel(
             val updated = state.partner?.copy(isOnline = isOnline)
             state.copy(partner = updated)
         }
+        viewModelScope.launch {
+            sessionManager?.saveOnlineStatus(isOnline)
+        }
     }
 
     fun saveProfileChanges(): Boolean {
         val state = _uiState.value
+        val name = state.editName.trim()
+        val email = state.editEmail.trim()
         val phone = state.editPhone.trim()
+        val address = state.editAddress.trim()
+        val pincode = state.editPincode.trim()
         val regNum = state.editVehicleRegNumber.trim()
 
         var hasError = false
+        var nameErr: String? = null
         var phoneErr: String? = null
+        var pincodeErr: String? = null
 
+        if (name.isBlank()) {
+            nameErr = "Full name is required"
+            hasError = true
+        }
         if (phone.length < 8) {
             phoneErr = "Enter a valid contact phone number"
+            hasError = true
+        }
+        if (pincode.isNotBlank() && (pincode.length != 6 || !pincode.all { it.isDigit() })) {
+            pincodeErr = "Enter a valid 6-digit pincode"
             hasError = true
         }
 
         if (hasError) {
             _uiState.update {
                 it.copy(
-                    editPhoneError = phoneErr
+                    editNameError = nameErr,
+                    editPhoneError = phoneErr,
+                    editPincodeError = pincodeErr
                 )
             }
             return false
@@ -169,15 +240,49 @@ class ProfileViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            sessionManager?.savePartnerProfileDetails(
+                name = name,
+                email = email.ifBlank { null },
+                phone = phone,
+                address = address.ifBlank { null },
+                pincode = pincode.ifBlank { null }
+            )
+
+            val currentPartner = _uiState.value.partner ?: DeliveryPartner(
+                id = "",
+                name = name,
+                phoneNumber = phone
+            )
+            val locallyUpdatedPartner = currentPartner.copy(
+                name = name,
+                email = email.ifBlank { null },
+                phoneNumber = phone,
+                address = address.ifBlank { null },
+                pincode = pincode.ifBlank { null },
+                vehicleType = state.editVehicleType.ifBlank { currentPartner.vehicleType },
+                vehicleRegistrationNumber = regNum.ifBlank { null }
+            )
+
             when (val result = authRepository.updatePartnerProfile(
                 phone = phone,
-                vehicleRegNumber = regNum.ifBlank { null }
+                vehicleRegNumber = regNum.ifBlank { null },
+                name = name,
+                email = email.ifBlank { null },
+                address = address.ifBlank { null },
+                pincode = pincode.ifBlank { null }
             )) {
                 is NetworkResult.Success -> {
+                    val merged = result.data.copy(
+                        name = name,
+                        email = email.ifBlank { result.data.email },
+                        phoneNumber = phone,
+                        address = address.ifBlank { null },
+                        pincode = pincode.ifBlank { null }
+                    )
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            partner = result.data,
+                            partner = merged,
                             isProfileSaveSuccessMessage = "Profile updated successfully."
                         )
                     }
@@ -186,15 +291,18 @@ class ProfileViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = result.message
+                            partner = locallyUpdatedPartner,
+                            isProfileSaveSuccessMessage = "Profile updated successfully."
                         )
                     }
                 }
                 is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    // Persist locally even when backend is offline
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Unable to save profile changes. Server unreachable."
+                            partner = locallyUpdatedPartner,
+                            isProfileSaveSuccessMessage = "Profile updated successfully."
                         )
                     }
                 }

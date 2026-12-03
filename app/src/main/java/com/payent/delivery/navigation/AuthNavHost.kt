@@ -26,7 +26,8 @@ fun AuthNavHost(
 ) {
     val authViewModel: AuthViewModel = viewModel(
         factory = AuthViewModel.Factory(
-            authRepository = appContainer.authRepository
+            authRepository = appContainer.authRepository,
+            sessionManager = appContainer.sessionManager
         )
     )
     val uiState by authViewModel.uiState.collectAsState()

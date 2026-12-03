@@ -15,10 +15,27 @@ data class StatusUpdateResponseDto(
     val isBusy: Boolean = false
 )
 
+data class LocationUpdateRequestDto(
+    val latitude: Double,
+    val longitude: Double,
+    @SerializedName("locationName")
+    val locationName: String? = null
+)
+
+data class LocationUpdateResponseDto(
+    val success: Boolean = true,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+    @SerializedName("locationName")
+    val locationName: String = ""
+)
+
 data class AvailableAssignmentsResponseDto(
     val success: Boolean = true,
     @SerializedName("isEligible")
     val isEligible: Boolean = true,
+    @SerializedName("ineligibilityReason")
+    val ineligibilityReason: String? = null,
     val count: Int = 0,
     @SerializedName("availableAssignments")
     val availableAssignments: List<AssignmentDto> = emptyList()
@@ -33,6 +50,14 @@ data class AssignmentDto(
     val bookingId: String? = null,
     @SerializedName("deliveryType")
     val deliveryType: String = "OUTBOUND",
+    @SerializedName("productTitle")
+    val productTitle: String? = null,
+    @SerializedName("productImage")
+    val productImage: String? = null,
+    @SerializedName("rentalPeriod")
+    val rentalPeriod: String? = null,
+    @SerializedName("payoutAmount")
+    val payoutAmount: Double? = null,
     @SerializedName("pickupGeneralArea")
     val pickupGeneralArea: String = "",
     @SerializedName("dropGeneralArea")

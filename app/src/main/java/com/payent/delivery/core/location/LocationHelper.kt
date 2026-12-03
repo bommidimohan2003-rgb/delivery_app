@@ -3,11 +3,15 @@ package com.payent.delivery.core.location
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Geocoder
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -185,6 +189,31 @@ object LocationHelper {
     fun calculateEtaMinutes(distanceKm: Double, averageSpeedKmh: Double = 25.0): Int {
         val hours = distanceKm / averageSpeedKmh
         return (hours * 60).toInt().coerceAtLeast(1)
+    }
+
+    @Suppress("DEPRECATION")
+    suspend fun reverseGeocodeLocationName(context: Context, lat: Double, lon: Double): String {
+        return withContext(Dispatchers.IO) {
+            try {
+                if (Geocoder.isPresent()) {
+                    val geocoder = Geocoder(context, Locale.getDefault())
+                    val addresses = geocoder.getFromLocation(lat, lon, 1)
+                    val addr = addresses?.firstOrNull()
+                    if (addr != null) {
+                        val area = addr.subLocality ?: addr.thoroughfare ?: addr.featureName
+                        val city = addr.locality ?: addr.subAdminArea ?: addr.adminArea
+                        val label = listOfNotNull(
+                            area?.takeIf { it.isNotBlank() },
+                            city?.takeIf { it.isNotBlank() && it != area }
+                        ).joinToString(", ")
+                        if (label.isNotBlank()) return@withContext label
+                    }
+                }
+            } catch (_: Exception) {
+                // Fallback to formatted coordinates if Geocoder is unavailable
+            }
+            String.format(Locale.US, "%.4f, %.4f", lat, lon)
+        }
     }
 
     private fun resolveAddressFromCoordinates(lat: Double, lon: Double): String {

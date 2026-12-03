@@ -49,8 +49,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -81,6 +79,7 @@ fun MpinSetupScreen(
     LaunchedEffect(uiState.isMpinSetupSuccess) {
         if (uiState.isMpinSetupSuccess) {
             Toast.makeText(context, "MPIN configured successfully!", Toast.LENGTH_SHORT).show()
+            viewModel.resetMpinSetupState()
             onMpinSetupComplete()
         }
     }
@@ -311,81 +310,73 @@ private fun MpinSetupBoxes(
     onImeConfirm: () -> Unit = {}
 ) {
     val colors = LocalPayentColors.current
-    val focusRequester = remember { FocusRequester() }
 
-    Box(
+    BasicTextField(
+        value = pin,
+        onValueChange = { input ->
+            val filtered = input.filter { it.isDigit() }.take(4)
+            onPinChange(filtered)
+        },
         modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        BasicTextField(
-            value = pin,
-            onValueChange = { input ->
-                val filtered = input.filter { it.isDigit() }.take(4)
-                onPinChange(filtered)
-            },
-            modifier = Modifier
-                .size(1.dp)
-                .focusRequester(focusRequester),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.NumberPassword,
-                imeAction = ImeAction.Done
-            ),
-            keyboardActions = KeyboardActions(
-                onDone = { onImeConfirm() }
-            ),
-            cursorBrush = SolidColor(Color.Transparent),
-            textStyle = MaterialTheme.typography.bodySmall.copy(color = Color.Transparent)
-        )
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.NumberPassword,
+            imeAction = ImeAction.Done
+        ),
+        keyboardActions = KeyboardActions(
+            onDone = { onImeConfirm() }
+        ),
+        cursorBrush = SolidColor(Color.Transparent),
+        textStyle = MaterialTheme.typography.bodySmall.copy(color = Color.Transparent),
+        singleLine = true,
+        decorationBox = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                for (index in 0 until 4) {
+                    val digit = pin.getOrNull(index)?.toString()
+                    val isFocused = pin.length == index
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { focusRequester.requestFocus() },
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            for (index in 0 until 4) {
-                val digit = pin.getOrNull(index)?.toString()
-                val isFocused = pin.length == index
-
-                Box(
-                    modifier = Modifier
-                        .size(width = 64.dp, height = 60.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(colors.screenBackground)
-                        .border(
-                            BorderStroke(
-                                1.5.dp,
-                                when {
-                                    isFocused -> colors.primaryActionBg
-                                    digit != null -> colors.textPrimary
-                                    else -> colors.borderSubtle
-                                }
+                    Box(
+                        modifier = Modifier
+                            .size(width = 64.dp, height = 60.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(colors.screenBackground)
+                            .border(
+                                BorderStroke(
+                                    1.5.dp,
+                                    when {
+                                        isFocused -> colors.primaryActionBg
+                                        digit != null -> colors.textPrimary
+                                        else -> colors.borderSubtle
+                                    }
+                                ),
+                                RoundedCornerShape(14.dp)
                             ),
-                            RoundedCornerShape(14.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (digit != null) {
-                        if (isMasked) {
-                            Box(
-                                modifier = Modifier
-                                    .size(12.dp)
-                                    .clip(CircleShape)
-                                    .background(colors.textPrimary)
-                            )
-                        } else {
-                            Text(
-                                text = digit,
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
-                                color = colors.textPrimary
-                            )
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (digit != null) {
+                            if (isMasked) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.textPrimary)
+                                )
+                            } else {
+                                Text(
+                                    text = digit,
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = colors.textPrimary
+                                )
+                            }
                         }
                     }
                 }
             }
         }
-    }
+    )
 }

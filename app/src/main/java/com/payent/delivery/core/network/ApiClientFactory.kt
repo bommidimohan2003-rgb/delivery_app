@@ -48,6 +48,9 @@ object ApiClientFactory {
     }
 
     private class HostFallbackInterceptor : Interceptor {
+        @Volatile
+        private var preferredHost: String? = null
+
         override fun intercept(chain: Interceptor.Chain): Response {
             val originalRequest = chain.request()
             val host = originalRequest.url.host
@@ -57,27 +60,36 @@ object ApiClientFactory {
                 return chain.proceed(originalRequest)
             }
 
-            // Candidates to try if initial host connection drops or times out
-            val fallbackHosts = if (host == "10.0.2.2") {
-                listOf("127.0.0.1", "192.168.1.3")
+            val primaryHost = preferredHost ?: host
+            val fallbackHosts = if (primaryHost == "10.0.2.2") {
+                listOf("127.0.0.1")
             } else {
-                listOf("10.0.2.2", "192.168.1.3")
+                listOf("10.0.2.2")
+            }
+
+            val primaryRequest = if (primaryHost != host) {
+                val newUrl = originalRequest.url.newBuilder().host(primaryHost).build()
+                originalRequest.newBuilder().url(newUrl).build()
+            } else {
+                originalRequest
             }
 
             try {
-                return chain.proceed(originalRequest)
+                return chain.proceed(primaryRequest)
             } catch (e: IOException) {
-                var lastException: IOException = e
                 for (fallbackHost in fallbackHosts) {
                     try {
                         val newUrl = originalRequest.url.newBuilder().host(fallbackHost).build()
                         val newRequest = originalRequest.newBuilder().url(newUrl).build()
-                        return chain.proceed(newRequest)
-                    } catch (fallbackEx: IOException) {
-                        lastException = fallbackEx
+                        val response = chain.proceed(newRequest)
+                        preferredHost = fallbackHost
+                        return response
+                    } catch (_: IOException) {
+                        // Continue to next fallback or throw primary error
                     }
                 }
-                throw lastException
+                preferredHost = null
+                throw e
             }
         }
     }

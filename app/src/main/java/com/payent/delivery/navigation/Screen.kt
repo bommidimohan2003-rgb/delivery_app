@@ -83,7 +83,6 @@ sealed class Screen(
     )
 
     companion object {
-        // Task B.5: Hide Earnings from bottom navigation until Phase 4
-        val bottomNavItems = listOf(Home, Orders, Profile)
+        val bottomNavItems = listOf(Home, Orders, Earnings, Profile)
     }
 }

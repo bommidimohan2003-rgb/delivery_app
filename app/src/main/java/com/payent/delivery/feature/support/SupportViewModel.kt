@@ -75,7 +75,7 @@ class SupportViewModel(
             _uiState.update {
                 it.copy(
                     faqs = emptyList(),
-                    supportTickets = sampleTickets,
+                    supportTickets = emptyList(),
                     isLoading = false
                 )
             }

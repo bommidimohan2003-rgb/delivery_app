@@ -87,14 +87,13 @@ class EarningsViewModel(
         val nextThursdayText = calculateNextThursdayDateText()
         val today = Calendar.getInstance()
         
-        // Initialize state
         _uiState.update {
             it.copy(
                 selectedTimeRange = EarningsTimeRange.WEEKLY,
                 nextPayoutDateText = nextThursdayText,
-                chartDataPoints = sampleWeeklyPoints,
-                selectedDataPoint = sampleWeeklyPoints[3],
-                payoutHistory = defaultPayoutHistory,
+                chartDataPoints = emptyList(),
+                selectedDataPoint = null,
+                payoutHistory = emptyList(),
                 selectedDailyDate = today
             )
         }
@@ -103,17 +102,11 @@ class EarningsViewModel(
     }
 
     fun selectTimeRange(range: EarningsTimeRange) {
-        val points = when (range) {
-            EarningsTimeRange.DAILY -> sampleDailyPoints
-            EarningsTimeRange.WEEKLY -> sampleWeeklyPoints
-            EarningsTimeRange.MONTHLY -> sampleMonthlyPoints
-        }
-
         _uiState.update {
             it.copy(
                 selectedTimeRange = range,
-                chartDataPoints = points,
-                selectedDataPoint = points.firstOrNull { p -> p.amountRupees > 0 } ?: points.firstOrNull()
+                chartDataPoints = emptyList(),
+                selectedDataPoint = null
             )
         }
         updateActivePeriodSummary()
@@ -509,247 +502,7 @@ class EarningsViewModel(
      * - Every order belongs to a date; day sum = sum(order amounts).
      */
     fun getOrdersForDate(dateIso: String, calendar: Calendar): List<DailyOrderEarning> {
-        val today = Calendar.getInstance()
-        if (calendar.after(today) && !isSameDay(calendar, today)) {
-            return emptyList()
-        }
-
-        val dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
-        val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
-
-        // Monday-first calendar grouping:
-        // For November 2026, adhere to the reference data:
-        // W1 (1 Nov): 3 orders totaling ₹1,010.00
-        // W2 (2-8 Nov): Completed orders totaling ₹2,690.00
-        // W3, W4, W5, W6: Upcoming / rest weeks (₹0.00)
-        // Month Total = ₹3,700.00
-        if (dateIso.startsWith("2026-11")) {
-            return when (dateIso) {
-                "2026-11-01" -> listOf(
-                    DailyOrderEarning(
-                        orderId = "ORD-91021",
-                        orderNumber = "PAY-9102",
-                        completedTimeText = "09:30 AM",
-                        dateIso = dateIso,
-                        earningsRupees = 210.0,
-                        pickupLocation = "Sony Center, Koramangala",
-                        deliveryLocation = "Indiranagar 100ft Rd"
-                    ),
-                    DailyOrderEarning(
-                        orderId = "ORD-91022",
-                        orderNumber = "PAY-9103",
-                        completedTimeText = "01:15 PM",
-                        dateIso = dateIso,
-                        earningsRupees = 380.0,
-                        pickupLocation = "Camera & Rig Hub, Jayanagar",
-                        deliveryLocation = "JP Nagar Phase 3"
-                    ),
-                    DailyOrderEarning(
-                        orderId = "ORD-91023",
-                        orderNumber = "PAY-9104",
-                        completedTimeText = "05:50 PM",
-                        dateIso = dateIso,
-                        earningsRupees = 420.0,
-                        pickupLocation = "Live Gear Express, Domlur",
-                        deliveryLocation = "MG Road Brigade Towers"
-                    )
-                )
-                "2026-11-02" -> listOf(
-                    DailyOrderEarning(
-                        orderId = "ORD-9201",
-                        orderNumber = "PAY-9201",
-                        completedTimeText = "10:30 AM",
-                        dateIso = dateIso,
-                        earningsRupees = 240.0,
-                        pickupLocation = "AudioPro Hub, Koramangala",
-                        deliveryLocation = "Indiranagar 100ft Rd"
-                    ),
-                    DailyOrderEarning(
-                        orderId = "ORD-9202",
-                        orderNumber = "PAY-9202",
-                        completedTimeText = "03:45 PM",
-                        dateIso = dateIso,
-                        earningsRupees = 320.0,
-                        pickupLocation = "Stage Sound Warehouse, HSR",
-                        deliveryLocation = "Bellandur Tech Village"
-                    )
-                )
-                "2026-11-03" -> listOf(
-                    DailyOrderEarning(
-                        orderId = "ORD-9301",
-                        orderNumber = "PAY-9301",
-                        completedTimeText = "11:15 AM",
-                        dateIso = dateIso,
-                        earningsRupees = 310.0,
-                        pickupLocation = "Rental Gear Center, Koramangala",
-                        deliveryLocation = "Sony World Signal"
-                    ),
-                    DailyOrderEarning(
-                        orderId = "ORD-9302",
-                        orderNumber = "PAY-9302",
-                        completedTimeText = "04:30 PM",
-                        dateIso = dateIso,
-                        earningsRupees = 340.0,
-                        pickupLocation = "Audio Trunk Return, Indiranagar",
-                        deliveryLocation = "Whitefield Main Rd"
-                    )
-                )
-                "2026-11-05" -> listOf(
-                    DailyOrderEarning(
-                        orderId = "ORD-9501",
-                        orderNumber = "PAY-9501",
-                        completedTimeText = "10:00 AM",
-                        dateIso = dateIso,
-                        earningsRupees = 360.0,
-                        pickupLocation = "Lighting Rig Stash, Ulsoor",
-                        deliveryLocation = "Frazer Town"
-                    ),
-                    DailyOrderEarning(
-                        orderId = "ORD-9502",
-                        orderNumber = "PAY-9502",
-                        completedTimeText = "02:45 PM",
-                        dateIso = dateIso,
-                        earningsRupees = 420.0,
-                        pickupLocation = "Studio Handover Depot, HSR",
-                        deliveryLocation = "Sarjapur Road"
-                    )
-                )
-                "2026-11-06" -> listOf(
-                    DailyOrderEarning(
-                        orderId = "ORD-9601",
-                        orderNumber = "PAY-9601",
-                        completedTimeText = "11:20 AM",
-                        dateIso = dateIso,
-                        earningsRupees = 320.0,
-                        pickupLocation = "Audio Equipment Depot, Richmond Town",
-                        deliveryLocation = "Cunningham Road"
-                    ),
-                    DailyOrderEarning(
-                        orderId = "ORD-9602",
-                        orderNumber = "PAY-9602",
-                        completedTimeText = "04:10 PM",
-                        dateIso = dateIso,
-                        earningsRupees = 380.0,
-                        pickupLocation = "AudioPro Accessories, Shivaji Nagar",
-                        deliveryLocation = "Vasanth Nagar"
-                    )
-                )
-                else -> emptyList()
-            }
-        }
-
-        // Return deterministic orders based on date
-        return when (dayOfMonth % 5) {
-            0 -> listOf(
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}1",
-                    orderNumber = "PAY-9102",
-                    completedTimeText = "10:15 AM",
-                    dateIso = dateIso,
-                    earningsRupees = 240.0,
-                    pickupLocation = "AudioPro Hub, Koramangala",
-                    deliveryLocation = "Indiranagar 100ft Rd"
-                ),
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}2",
-                    orderNumber = "PAY-9145",
-                    completedTimeText = "03:40 PM",
-                    dateIso = dateIso,
-                    earningsRupees = 320.0,
-                    pickupLocation = "Stage Sound Warehouse, HSR",
-                    deliveryLocation = "Bellandur Tech Village"
-                )
-            )
-            1 -> listOf(
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}1",
-                    orderNumber = "PAY-8210",
-                    completedTimeText = "09:30 AM",
-                    dateIso = dateIso,
-                    earningsRupees = 210.0,
-                    pickupLocation = "Mic Station, BTM 2nd Stage",
-                    deliveryLocation = "Koramangala 4th Block"
-                ),
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}2",
-                    orderNumber = "PAY-8235",
-                    completedTimeText = "01:15 PM",
-                    dateIso = dateIso,
-                    earningsRupees = 380.0,
-                    pickupLocation = "Camera & Rig Hub, Jayanagar",
-                    deliveryLocation = "JP Nagar Phase 3"
-                ),
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}3",
-                    orderNumber = "PAY-8288",
-                    completedTimeText = "05:50 PM",
-                    dateIso = dateIso,
-                    earningsRupees = 420.0,
-                    pickupLocation = "Live Gear Express, Domlur",
-                    deliveryLocation = "MG Road Brigade Towers"
-                )
-            )
-            2 -> listOf(
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}1",
-                    orderNumber = "PAY-7012",
-                    completedTimeText = "11:00 AM",
-                    dateIso = dateIso,
-                    earningsRupees = 350.0,
-                    pickupLocation = "Studio Handover Depot, HSR",
-                    deliveryLocation = "Sarjapur Road"
-                )
-            )
-            3 -> listOf(
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}1",
-                    orderNumber = "PAY-6421",
-                    completedTimeText = "10:45 AM",
-                    dateIso = dateIso,
-                    earningsRupees = 290.0,
-                    pickupLocation = "Rental Gear Center, Koramangala",
-                    deliveryLocation = "Sony World Signal"
-                ),
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}2",
-                    orderNumber = "PAY-6477",
-                    completedTimeText = "04:20 PM",
-                    dateIso = dateIso,
-                    earningsRupees = 480.0,
-                    pickupLocation = "Audio Trunk Return, Indiranagar",
-                    deliveryLocation = "Whitefield Main Rd"
-                )
-            )
-            else -> listOf(
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}1",
-                    orderNumber = "PAY-5110",
-                    completedTimeText = "11:20 AM",
-                    dateIso = dateIso,
-                    earningsRupees = 250.0,
-                    pickupLocation = "Audio Equipment Depot, Richmond Town",
-                    deliveryLocation = "Cunningham Road"
-                ),
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}2",
-                    orderNumber = "PAY-5166",
-                    completedTimeText = "02:45 PM",
-                    dateIso = dateIso,
-                    earningsRupees = 310.0,
-                    pickupLocation = "Lighting Rig Stash, Ulsoor",
-                    deliveryLocation = "Frazer Town"
-                ),
-                DailyOrderEarning(
-                    orderId = "ORD-${dateIso.replace("-", "").takeLast(4)}3",
-                    orderNumber = "PAY-5198",
-                    completedTimeText = "06:30 PM",
-                    dateIso = dateIso,
-                    earningsRupees = 190.0,
-                    pickupLocation = "AudioPro Accessories, Shivaji Nagar",
-                    deliveryLocation = "Vasanth Nagar"
-                )
-            )
-        }
+        return emptyList()
     }
 
     private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean {
@@ -776,13 +529,13 @@ class EarningsViewModel(
                             isLoading = false,
                             isBackendConnected = false,
                             earningsSummary = EarningsSummary(
-                                totalEarnings = 3850.0,
-                                todayEarnings = 480.0,
-                                weeklyEarnings = 1850.0,
-                                monthlyEarnings = 7020.0,
-                                completedDeliveriesCount = 5,
+                                totalEarnings = 0.0,
+                                todayEarnings = 0.0,
+                                weeklyEarnings = 0.0,
+                                monthlyEarnings = 0.0,
+                                completedDeliveriesCount = 0,
                                 nextPayoutDate = _uiState.value.nextPayoutDateText,
-                                payoutStatus = "SCHEDULED"
+                                payoutStatus = "NO_PAYOUTS"
                             )
                         )
                     }

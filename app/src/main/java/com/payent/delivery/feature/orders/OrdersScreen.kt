@@ -254,7 +254,7 @@ fun OrdersScreen(
                 Button(
                     onClick = {
                         viewModel.dismissOfflineWarningDialog()
-                        viewModel.updateOnlineStatus(true)
+                        viewModel.updateOnlineStatus(true, syncToBackend = true)
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isDark) Color.White else Color(0xFF111111),
@@ -380,7 +380,7 @@ fun OrdersScreen(
                                 BorderStroke(1.dp, if (isDark) Color(0xFF27272A) else Color(0xFFE2E8F0)),
                                 RoundedCornerShape(20.dp)
                             )
-                            .clickable { viewModel.updateOnlineStatus(!uiState.isOnline) }
+                            .clickable { viewModel.updateOnlineStatus(!uiState.isOnline, syncToBackend = true) }
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {

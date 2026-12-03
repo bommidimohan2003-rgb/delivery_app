@@ -13,6 +13,8 @@ data class HomeUiState(
     val completedDeliveriesCount: Int = 0,
     val isLoading: Boolean = false,
     val isUpdatingStatus: Boolean = false,
+    val locationName: String = "My Location",
+    val isUpdatingLocation: Boolean = false,
     val errorMessage: String? = null,
     val isBackendConnected: Boolean = false
 )

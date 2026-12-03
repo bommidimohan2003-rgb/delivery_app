@@ -10,6 +10,7 @@ import com.payent.delivery.data.remote.dto.KycDocumentItemDto
 import com.payent.delivery.data.remote.dto.KycStatusDataDto
 import com.payent.delivery.data.remote.dto.KycSubmitRequestDto
 import com.payent.delivery.data.remote.dto.LoginRequestDto
+import com.payent.delivery.data.remote.dto.MpinRequestDto
 import com.payent.delivery.data.remote.dto.RefreshTokenRequestDto
 import com.payent.delivery.data.remote.dto.RegisterRequestDto
 import com.payent.delivery.data.remote.dto.RegisterResponseDto
@@ -87,6 +88,67 @@ class AuthRepositoryImpl(
             authApiService.verifyOtp(VerifyOtpRequestDto(email = email, otp = otp))
         }) {
             is NetworkResult.Success -> NetworkResult.Success(result.data.success)
+            is NetworkResult.ApiError -> NetworkResult.ApiError(result.code, result.message)
+            is NetworkResult.NetworkError -> NetworkResult.NetworkError(result.exception)
+            is NetworkResult.UnknownError -> NetworkResult.UnknownError(result.exception)
+        }
+    }
+
+    override suspend fun setupMpin(phone: String, mpin: String): NetworkResult<Boolean> {
+        return when (val result = safeApiCall(dispatchers.io) {
+            authApiService.setupMpin(MpinRequestDto(phone = phone, mpin = mpin))
+        }) {
+            is NetworkResult.Success -> NetworkResult.Success(result.data.success)
+            is NetworkResult.ApiError -> NetworkResult.ApiError(result.code, result.message)
+            is NetworkResult.NetworkError -> NetworkResult.NetworkError(result.exception)
+            is NetworkResult.UnknownError -> NetworkResult.UnknownError(result.exception)
+        }
+    }
+
+    override suspend fun loginWithMpin(phone: String, mpin: String): NetworkResult<DeliveryPartner> {
+        return when (val result = safeApiCall(dispatchers.io) {
+            authApiService.loginWithMpin(MpinRequestDto(phone = phone, mpin = mpin))
+        }) {
+            is NetworkResult.Success -> {
+                val resp = result.data
+                val token = resp.data?.token ?: resp.token ?: ""
+                val refreshToken = resp.data?.refreshToken ?: resp.refreshToken
+                val partnerInfo = resp.data?.partner
+
+                val partnerId = partnerInfo?.id ?: resp.partnerId ?: ""
+                val partnerName = partnerInfo?.name ?: resp.name ?: "Delivery Partner"
+                val pPhone = partnerInfo?.phone ?: resp.phoneNumber ?: phone
+                val email = partnerInfo?.email ?: resp.email ?: ""
+                val isOnline = partnerInfo?.isOnline ?: resp.isOnline
+                val kycStatusStr = partnerInfo?.kycStatus ?: resp.kycStatus
+                val vehicleType = partnerInfo?.vehicleType
+
+                if (token.isNotBlank() && partnerId.isNotBlank()) {
+                    sessionManager.savePartnerSession(
+                        partnerId = partnerId,
+                        partnerName = partnerName,
+                        token = token,
+                        refreshToken = refreshToken,
+                        email = email,
+                        phone = pPhone
+                    )
+                    NetworkResult.Success(
+                        DeliveryPartner(
+                            id = partnerId,
+                            name = partnerName,
+                            phoneNumber = pPhone,
+                            email = email,
+                            isOnline = isOnline,
+                            kycStatus = parseKycStatus(kycStatusStr),
+                            vehicleType = vehicleType,
+                            vehicleRegistrationNumber = partnerInfo?.vehicleRegistrationNumber,
+                            status = partnerInfo?.status
+                        )
+                    )
+                } else {
+                    NetworkResult.ApiError(500, "Invalid authentication response from server.")
+                }
+            }
             is NetworkResult.ApiError -> NetworkResult.ApiError(result.code, result.message)
             is NetworkResult.NetworkError -> NetworkResult.NetworkError(result.exception)
             is NetworkResult.UnknownError -> NetworkResult.UnknownError(result.exception)
@@ -223,6 +285,8 @@ class AuthRepositoryImpl(
                             name = profile.name,
                             phoneNumber = profile.phone ?: "",
                             email = profile.email,
+                            address = profile.address,
+                            pincode = profile.pincode,
                             isOnline = profile.isOnline,
                             kycStatus = parseKycStatus(profile.kycStatus),
                             vehicleType = profile.vehicleType,
@@ -244,12 +308,20 @@ class AuthRepositoryImpl(
 
     override suspend fun updatePartnerProfile(
         phone: String?,
-        vehicleRegNumber: String?
+        vehicleRegNumber: String?,
+        name: String?,
+        email: String?,
+        address: String?,
+        pincode: String?
     ): NetworkResult<DeliveryPartner> {
         val updateCall = safeApiCall(dispatchers.io) {
             authApiService.updateProfile(
                 UpdateProfileRequestDto(
+                    name = name,
+                    email = email,
                     phone = phone,
+                    address = address,
+                    pincode = pincode,
                     vehicleRegistrationNumber = vehicleRegNumber
                 )
             )

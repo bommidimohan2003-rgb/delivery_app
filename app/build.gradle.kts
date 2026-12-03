@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -91,4 +93,56 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+tasks.register("adbReverseDebugPort") {
+    group = "execution"
+    description = "Forwards emulator/device tcp:8001 to host localhost:8001 for debug builds."
+    outputs.upToDateWhen { false }
+    doLast {
+        val localProps = Properties().apply {
+            val f = rootProject.file("local.properties")
+            if (f.exists()) f.inputStream().use { load(it) }
+        }
+        val sdkDir = localProps.getProperty("sdk.dir")
+            ?: System.getenv("ANDROID_HOME")
+            ?: System.getenv("ANDROID_SDK_ROOT")
+        val adbCandidate = if (!sdkDir.isNullOrBlank()) {
+            val isWin = System.getProperty("os.name").lowercase().contains("win")
+            file("$sdkDir/platform-tools/${if (isWin) "adb.exe" else "adb"}")
+        } else null
+        val adbExe = adbCandidate?.takeIf { it.exists() }?.absolutePath ?: "adb"
+        try {
+            val listProc = ProcessBuilder(adbExe, "devices")
+                .redirectErrorStream(true)
+                .start()
+            val devicesOut = listProc.inputStream.bufferedReader().readText()
+            listProc.waitFor()
+
+            val serials = devicesOut.lineSequence()
+                .drop(1)
+                .map { it.trim() }
+                .filter { it.endsWith("\tdevice") || it.endsWith(" device") }
+                .map { it.split(Regex("\\s+")).first() }
+                .toList()
+
+            for (serial in serials) {
+                val revProc = ProcessBuilder(adbExe, "-s", serial, "reverse", "tcp:8001", "tcp:8001")
+                    .redirectErrorStream(true)
+                    .start()
+                revProc.waitFor()
+                if (revProc.exitValue() == 0) {
+                    logger.lifecycle("adb reverse tcp:8001 tcp:8001 enabled for $serial")
+                }
+            }
+        } catch (e: Exception) {
+            logger.info("Skipping adb reverse tcp:8001: ${e.message}")
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "preDebugBuild" || name == "installDebug") {
+        dependsOn("adbReverseDebugPort")
+    }
 }

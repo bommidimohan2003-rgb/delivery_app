@@ -57,8 +57,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -571,87 +569,80 @@ fun MpinSegmentedInputSlots(
     onImeConfirm: () -> Unit = {}
 ) {
     val colors = LocalPayentColors.current
-    val focusRequester = remember { FocusRequester() }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            // Hidden capture input for numbers
-            BasicTextField(
-                value = pin,
-                onValueChange = { input ->
-                    val filtered = input.filter { it.isDigit() }.take(4)
-                    onPinChange(filtered)
-                },
-                modifier = Modifier
-                    .size(1.dp)
-                    .focusRequester(focusRequester),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.NumberPassword,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = { onImeConfirm() }
-                ),
-                cursorBrush = SolidColor(Color.Transparent),
-                textStyle = MaterialTheme.typography.bodySmall.copy(color = Color.Transparent)
-            )
+        BasicTextField(
+            value = pin,
+            onValueChange = { input ->
+                val filtered = input.filter { it.isDigit() }.take(4)
+                onPinChange(filtered)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.NumberPassword,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = { onImeConfirm() }
+            ),
+            cursorBrush = SolidColor(Color.Transparent),
+            textStyle = MaterialTheme.typography.bodySmall.copy(color = Color.Transparent),
+            singleLine = true,
+            decorationBox = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    for (index in 0 until 4) {
+                        val digit = pin.getOrNull(index)?.toString()
+                        val isFocused = pin.length == index
 
-            // 4 Segmented Boxes
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { focusRequester.requestFocus() },
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                for (index in 0 until 4) {
-                    val digit = pin.getOrNull(index)?.toString()
-                    val isFocused = pin.length == index
-
-                    Box(
-                        modifier = Modifier
-                            .size(width = 68.dp, height = 64.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(colors.cardBackground)
-                            .border(
-                                BorderStroke(
-                                    1.5.dp,
-                                    when {
-                                        isError -> colors.error
-                                        isFocused -> colors.primaryActionBg
-                                        digit != null -> colors.textPrimary
-                                        else -> colors.borderSubtle
-                                    }
+                        Box(
+                            modifier = Modifier
+                                .size(width = 68.dp, height = 64.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(colors.cardBackground)
+                                .border(
+                                    BorderStroke(
+                                        1.5.dp,
+                                        when {
+                                            isError -> colors.error
+                                            isFocused -> colors.primaryActionBg
+                                            digit != null -> colors.textPrimary
+                                            else -> colors.borderSubtle
+                                        }
+                                    ),
+                                    RoundedCornerShape(16.dp)
                                 ),
-                                RoundedCornerShape(16.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (digit != null) {
-                            if (isMasked) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(colors.textPrimary)
-                                )
-                            } else {
-                                Text(
-                                    text = digit,
-                                    fontSize = 26.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = colors.textPrimary
-                                )
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (digit != null) {
+                                if (isMasked) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(colors.textPrimary)
+                                    )
+                                } else {
+                                    Text(
+                                        text = digit,
+                                        fontSize = 26.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = colors.textPrimary
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
+        )
 
         if (isError && !errorMessage.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(6.dp))

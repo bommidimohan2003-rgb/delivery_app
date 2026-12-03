@@ -4,20 +4,25 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.payent.delivery.core.network.NetworkResult
+import com.payent.delivery.core.security.SessionManager
 import com.payent.delivery.domain.repository.AuthRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val sessionManager: SessionManager? = null
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AuthUiState())
+    private val _uiState = MutableStateFlow(
+        AuthUiState(mobileNumberForMpin = sessionManager?.getMpinPhoneSync() ?: "")
+    )
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
@@ -303,20 +308,32 @@ class AuthViewModel(
         }
     }
 
+    fun resetMpinSetupState() {
+        _uiState.update {
+            it.copy(
+                isMpinSetupSuccess = false,
+                mpin = "",
+                mpinConfirm = "",
+                mpinError = null,
+                mobileNumberForMpinError = null
+            )
+        }
+    }
+
     fun loginWithMpin(onSuccess: (() -> Unit)? = null) {
         val state = _uiState.value
-        val phone = state.mobileNumberForMpin.trim()
+        val phone = state.mobileNumberForMpin.ifBlank { state.phoneNumber }.trim()
         val mpin = state.mpin.trim()
 
         var hasError = false
         var phoneErr: String? = null
         var mpinErr: String? = null
 
-        if (phone.length < 10) {
+        if (phone.filter { it.isDigit() }.length < 10) {
             phoneErr = "Please enter a valid 10-digit mobile number"
             hasError = true
         }
-        if (mpin.length < 4) {
+        if (mpin.length != 4) {
             mpinErr = "Please enter 4-digit MPIN"
             hasError = true
         }
@@ -327,27 +344,77 @@ class AuthViewModel(
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            // Auth call with phone & MPIN
-            when (val result = authRepository.login(phone, mpin)) {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, mpinError = null) }
+
+            when (val result = authRepository.loginWithMpin(phone, mpin)) {
                 is NetworkResult.Success -> {
-                    _uiState.update { it.copy(isLoading = false, isMpinLoginSuccess = true) }
-                    onSuccess?.invoke()
-                }
-                is NetworkResult.ApiError -> {
-                    val msg = mapApiError(result.code, result.message)
-                    _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
-                }
-                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
-                    // Demo fallback: if offline or demo mode, accept valid 4-digit MPIN
+                    sessionManager?.saveMpin(phone, mpin)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             isMpinLoginSuccess = true,
+                            mpinError = null,
+                            errorMessage = null,
                             infoMessage = "Logged in successfully with MPIN"
                         )
                     }
                     onSuccess?.invoke()
+                }
+                is NetworkResult.ApiError -> {
+                    // Check if backend doesn't have MPIN yet or rejected credentials
+                    if (result.code == 401 || result.code == 403 || result.code == 404) {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                mpinError = result.message.ifBlank { "Incorrect mobile number or MPIN." }
+                            )
+                        }
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                mpinError = mapApiError(result.code, result.message)
+                            )
+                        }
+                    }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    // Offline fallback: verify against local encrypted MPIN if configured
+                    val savedMpinPhone = sessionManager?.getMpinPhoneSync()
+                    if (savedMpinPhone != null && sessionManager.verifyMpinSync(phone, mpin)) {
+                        val savedName = sessionManager.partnerNameFlow.firstOrNull()?.takeIf { it.isNotBlank() } ?: "Delivery Partner"
+                        val savedEmail = sessionManager.partnerEmailFlow.firstOrNull()
+                        val savedId = sessionManager.partnerIdFlow.firstOrNull()?.takeIf { it.isNotBlank() }
+                            ?: "DP-${phone.filter { it.isDigit() }.takeLast(4)}"
+                        sessionManager.savePartnerSession(
+                            partnerId = savedId,
+                            partnerName = savedName,
+                            token = "mpin_local_token_${System.currentTimeMillis()}",
+                            email = savedEmail,
+                            phone = phone
+                        )
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                isMpinLoginSuccess = true,
+                                mpinError = null,
+                                errorMessage = null,
+                                infoMessage = "Logged in successfully with MPIN"
+                            )
+                        }
+                        onSuccess?.invoke()
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                mpinError = if (savedMpinPhone == null) {
+                                    "Backend unreachable and no local MPIN set. Check server or set up MPIN."
+                                } else {
+                                    "Incorrect mobile number or MPIN. Please try again."
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -363,7 +430,7 @@ class AuthViewModel(
         var phoneErr: String? = null
         var mpinErr: String? = null
 
-        if (phone.length < 10) {
+        if (phone.filter { it.isDigit() }.length < 10) {
             phoneErr = "Please enter a valid 10-digit mobile number"
             hasError = true
         }
@@ -380,15 +447,51 @@ class AuthViewModel(
             return false
         }
 
-        _uiState.update {
-            it.copy(
-                isMpinSetupSuccess = true,
-                mpinError = null,
-                mobileNumberForMpinError = null,
-                infoMessage = "4-digit MPIN configured successfully!"
-            )
+        sessionManager?.saveMpin(phone, mpin)
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, mpinError = null) }
+            when (val result = authRepository.setupMpin(phone, mpin)) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            mobileNumberForMpin = phone,
+                            mpin = "",
+                            mpinConfirm = "",
+                            isMpinSetupSuccess = true,
+                            mpinError = null,
+                            mobileNumberForMpinError = null,
+                            infoMessage = "4-digit MPIN configured successfully!"
+                        )
+                    }
+                    onSuccess?.invoke()
+                }
+                is NetworkResult.ApiError -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            mpinError = result.message.ifBlank { "Unable to save MPIN on server." }
+                        )
+                    }
+                }
+                is NetworkResult.NetworkError, is NetworkResult.UnknownError -> {
+                    // Offline fallback: local MPIN already saved
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            mobileNumberForMpin = phone,
+                            mpin = "",
+                            mpinConfirm = "",
+                            isMpinSetupSuccess = true,
+                            mpinError = null,
+                            mobileNumberForMpinError = null,
+                            infoMessage = "4-digit MPIN configured locally!"
+                        )
+                    }
+                    onSuccess?.invoke()
+                }
+            }
         }
-        onSuccess?.invoke()
         return true
     }
 
@@ -671,11 +774,12 @@ class AuthViewModel(
     }
 
     class Factory(
-        private val authRepository: AuthRepository
+        private val authRepository: AuthRepository,
+        private val sessionManager: SessionManager? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AuthViewModel(authRepository) as T
+            return AuthViewModel(authRepository, sessionManager) as T
         }
     }
 }

@@ -1,6 +1,9 @@
 package com.payent.delivery.feature.home
 
+import android.Manifest
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -59,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.payent.delivery.core.location.LocationHelper
 import com.payent.delivery.core.ui.components.LoadingView
 import com.payent.delivery.domain.model.KycStatus
 import com.payent.delivery.domain.model.Order
@@ -101,16 +107,36 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
     val context = LocalContext.current
 
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            viewModel.refreshLocation(context) { resolved ->
+                Toast.makeText(context, "Location: $resolved", Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            Toast.makeText(context, "Location permission required", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (LocationHelper.hasLocationPermission(context)) {
+            viewModel.refreshLocation(context)
+        }
+    }
+
     val isDark = MaterialTheme.colorScheme.background == DarkBackground || MaterialTheme.colorScheme.surface == DarkSurface
 
-    // Editorial Palette (Clean Monochrome in Dark Mode, no blue tints)
-    val screenBg = if (isDark) DarkBackground else Color.White
-    val cardBg = if (isDark) Color(0xFF141414) else Color.White
-    val pillBg = if (isDark) Color(0xFF1E1E1E) else Color(0xFFF5F6F8)
-    val borderCol = if (isDark) Color(0xFF282828) else Color(0xFFE5E7EB)
-    val textPrimary = if (isDark) Color.White else Color.Black
-    val textSecondary = if (isDark) Color(0xFFAAAAAA) else Color(0xFF64748B)
-    val textMuted = if (isDark) Color(0xFF757575) else Color(0xFF888888)
+    // Editorial Palette (Clean Monochrome matching #1E1E1E Dark / #FAFAFA Light)
+    val screenBg = if (isDark) DarkBackground else Color(0xFFFAFAFA)
+    val cardBg = if (isDark) DarkSurface else Color.White
+    val pillBg = if (isDark) Color(0xFF2A2A2A) else Color(0xFFF1F5F9)
+    val borderCol = if (isDark) DarkBorder else Color(0xFFE5E7EB)
+    val textPrimary = if (isDark) Color.White else Color(0xFF111111)
+    val textSecondary = if (isDark) Color(0xFFB8B8B8) else Color(0xFF64748B)
+    val textMuted = if (isDark) Color(0xFF8A8A8A) else Color(0xFF888888)
 
     Box(
         modifier = Modifier
@@ -181,6 +207,8 @@ fun HomeScreen(
                 HomeStatusAndLocationRow(
                     isOnline = uiState.isOnline,
                     isUpdatingStatus = uiState.isUpdatingStatus,
+                    locationName = uiState.locationName,
+                    isUpdatingLocation = uiState.isUpdatingLocation,
                     textPrimary = textPrimary,
                     textSecondary = textSecondary,
                     pillBg = pillBg,
@@ -189,7 +217,18 @@ fun HomeScreen(
                         viewModel.toggleOnlineStatus(!uiState.isOnline)
                     },
                     onLocationClick = {
-                        Toast.makeText(context, "Location updated: Bengaluru Hub", Toast.LENGTH_SHORT).show()
+                        if (LocationHelper.hasLocationPermission(context)) {
+                            viewModel.refreshLocation(context) { resolved ->
+                                Toast.makeText(context, "Location: $resolved", Toast.LENGTH_SHORT).show()
+                            }
+                        } else {
+                            locationPermissionLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                )
+                            )
+                        }
                     }
                 )
 
@@ -335,7 +374,7 @@ private fun HomeHeader(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Notifications Icon Button with badge dot
+            // Notifications Icon Button
             Box(
                 modifier = Modifier
                     .size(42.dp)
@@ -349,25 +388,6 @@ private fun HomeHeader(
                     tint = textPrimary,
                     modifier = Modifier.size(24.dp)
                 )
-
-                // Unread notification badge at top-right
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 4.dp, end = 4.dp)
-                        .size(14.dp)
-                        .background(Color(0xFFEF4444), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "0",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 8.5.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = Color.White
-                    )
-                }
             }
 
             // Profile Avatar Circle Button
@@ -399,6 +419,8 @@ private fun HomeHeader(
 private fun HomeStatusAndLocationRow(
     isOnline: Boolean,
     isUpdatingStatus: Boolean,
+    locationName: String,
+    isUpdatingLocation: Boolean,
     textPrimary: Color,
     textSecondary: Color,
     pillBg: Color,
@@ -459,55 +481,42 @@ private fun HomeStatusAndLocationRow(
             )
         }
 
-        // Right: Location Controls
+        // Right: Single Location Control displaying real location name
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .widthIn(max = 190.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(pillBg)
+                .border(1.dp, borderCol, RoundedCornerShape(10.dp))
+                .clickable(enabled = !isUpdatingLocation, onClick = onLocationClick)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // "My Location" pill
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(pillBg)
-                    .border(1.dp, borderCol, RoundedCornerShape(10.dp))
-                    .clickable(onClick = onLocationClick)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LocationOn,
-                    contentDescription = null,
-                    tint = textPrimary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "My Location",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    ),
+            if (isUpdatingLocation) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    strokeWidth = 2.dp,
                     color = textPrimary
                 )
-            }
-
-            // Target / GPS circular button
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(pillBg)
-                    .border(1.dp, borderCol, CircleShape)
-                    .clickable(onClick = onLocationClick),
-                contentAlignment = Alignment.Center
-            ) {
+            } else {
                 Icon(
-                    imageVector = Icons.Outlined.NearMe,
-                    contentDescription = "Current location",
+                    imageVector = Icons.Outlined.LocationOn,
+                    contentDescription = "My Location",
                     tint = textPrimary,
                     modifier = Modifier.size(16.dp)
                 )
             }
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = locationName,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -556,18 +565,18 @@ private fun HomeKycBanner(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(bannerBg)
-            .border(1.dp, bannerBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, bannerBorder, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Shield badge (pure white in dark mode, blue in light mode)
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(32.dp)
+                .clip(RoundedCornerShape(8.dp))
                 .background(shieldBg),
             contentAlignment = Alignment.Center
         ) {
@@ -575,38 +584,38 @@ private fun HomeKycBanner(
                 imageVector = Icons.Outlined.Shield,
                 contentDescription = null,
                 tint = shieldTint,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(10.dp))
 
         // Center text column
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall.copy(
-                    fontSize = 14.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 ),
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(1.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp
+                    fontSize = 11.5.sp,
+                    lineHeight = 14.sp
                 ),
                 color = if (isDark) Color(0xFFAAAAAA) else Color(0xFF94A3B8),
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(10.dp))
 
         // White rounded action button
         Box(
@@ -614,7 +623,7 @@ private fun HomeKycBanner(
                 .clip(RoundedCornerShape(8.dp))
                 .background(Color.White)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

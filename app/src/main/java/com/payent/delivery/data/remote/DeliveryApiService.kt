@@ -24,6 +24,11 @@ interface DeliveryApiService {
         @Body body: StatusUpdateRequestDto
     ): StatusUpdateResponseDto
 
+    @POST("api/delivery-partner/location")
+    suspend fun updatePartnerLocation(
+        @Body body: com.payent.delivery.data.remote.dto.LocationUpdateRequestDto
+    ): com.payent.delivery.data.remote.dto.LocationUpdateResponseDto
+
     @GET("api/delivery-partner/assignments/available")
     suspend fun getAvailableAssignments(): AvailableAssignmentsResponseDto
 

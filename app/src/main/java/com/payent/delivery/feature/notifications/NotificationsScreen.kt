@@ -71,12 +71,12 @@ fun NotificationsScreen(
     val isDark = MaterialTheme.colorScheme.background == DarkBackground ||
             MaterialTheme.colorScheme.surface == DarkSurface
 
-    // Editorial Palette
-    val screenBg = if (isDark) DarkBackground else Color.White
+    // Editorial Palette matching #1E1E1E Dark / #FAFAFA Light
+    val screenBg = if (isDark) DarkBackground else Color(0xFFFAFAFA)
     val textPrimary = if (isDark) Color.White else Color(0xFF111111)
-    val textSecondary = if (isDark) Color(0xFFAAAAAA) else Color(0xFF6B7280)
-    val filterInactiveBg = if (isDark) Color(0xFF1E1E1E) else Color(0xFFF3F4F6)
-    val dividerCol = if (isDark) Color(0xFF222222) else Color(0xFFF1F3F5)
+    val textSecondary = if (isDark) Color(0xFFB8B8B8) else Color(0xFF6B7280)
+    val filterInactiveBg = if (isDark) Color(0xFF2A2A2A) else Color(0xFFF1F5F9)
+    val dividerCol = if (isDark) Color(0xFF333333) else Color(0xFFE5E7EB)
 
     // Filter notifications based on selected filter
     val filteredList = uiState.notifications.filter { item ->

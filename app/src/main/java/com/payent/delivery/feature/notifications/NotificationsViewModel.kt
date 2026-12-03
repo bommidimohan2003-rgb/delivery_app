@@ -95,8 +95,8 @@ class NotificationsViewModel : ViewModel() {
     fun loadNotifications() {
         _uiState.update {
             it.copy(
-                notifications = sampleDemoNotifications,
-                isAllRead = sampleDemoNotifications.all { n -> n.isRead }
+                notifications = emptyList(),
+                isAllRead = true
             )
         }
     }

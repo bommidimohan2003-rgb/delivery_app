@@ -90,12 +90,12 @@ fun EditProfileScreen(
     val isDark = MaterialTheme.colorScheme.background == DarkBackground ||
             MaterialTheme.colorScheme.surface == DarkSurface
 
-    // Editorial Palette
-    val screenBg = if (isDark) DarkBackground else Color.White
-    val cardBg = if (isDark) Color(0xFF141414) else Color(0xFFFAFAFA)
-    val cardBorder = if (isDark) Color(0xFF282828) else Color(0xFFE5E7EB)
+    // Editorial Palette matching #1E1E1E Dark / #FAFAFA Light
+    val screenBg = if (isDark) DarkBackground else Color(0xFFFAFAFA)
+    val cardBg = if (isDark) Color(0xFF242424) else Color.White
+    val cardBorder = if (isDark) Color(0xFF333333) else Color(0xFFE5E7EB)
     val textPrimary = if (isDark) Color.White else Color(0xFF111111)
-    val textSecondary = if (isDark) Color(0xFFAAAAAA) else Color(0xFF6B7280)
+    val textSecondary = if (isDark) Color(0xFFB8B8B8) else Color(0xFF6B7280)
 
     var avatarUri by remember { mutableStateOf<Uri?>(null) }
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -114,6 +114,7 @@ fun EditProfileScreen(
     LaunchedEffect(uiState.isProfileSaveSuccessMessage) {
         if (uiState.isProfileSaveSuccessMessage != null) {
             Toast.makeText(context, uiState.isProfileSaveSuccessMessage, Toast.LENGTH_SHORT).show()
+            viewModel.clearProfileSaveSuccess()
             onNavigateBack()
         }
     }
@@ -313,13 +314,15 @@ fun EditProfileScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Section 4: Full-width Black Action Button
+            // Section 4: Full-width Primary Action Button
+            val actionBg = if (isDark) Color.White else Color.Black
+            val actionFg = if (isDark) Color.Black else Color.White
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
                     .clip(RoundedCornerShape(27.dp))
-                    .background(Color.Black)
+                    .background(actionBg)
                     .clickable {
                         viewModel.saveProfileChanges()
                     },
@@ -335,13 +338,13 @@ fun EditProfileScreen(
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = Color.White
+                        color = actionFg
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = actionFg,
                         modifier = Modifier.size(16.dp)
                     )
                 }

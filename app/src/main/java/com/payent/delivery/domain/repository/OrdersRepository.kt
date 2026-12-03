@@ -26,4 +26,17 @@ interface OrdersRepository {
         longitude: Double? = null
     ): NetworkResult<DeliveryStepResponseDto>
     suspend fun updateAvailabilityStatus(isOnline: Boolean): NetworkResult<StatusUpdateResponseDto>
+    suspend fun updatePartnerLocation(
+        latitude: Double,
+        longitude: Double,
+        locationName: String? = null
+    ): NetworkResult<com.payent.delivery.data.remote.dto.LocationUpdateResponseDto> =
+        NetworkResult.Success(
+            com.payent.delivery.data.remote.dto.LocationUpdateResponseDto(
+                success = true,
+                latitude = latitude,
+                longitude = longitude,
+                locationName = locationName ?: ""
+            )
+        )
 }

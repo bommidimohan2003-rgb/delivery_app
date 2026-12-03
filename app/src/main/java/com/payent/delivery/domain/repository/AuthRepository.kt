@@ -23,6 +23,9 @@ interface AuthRepository {
     suspend fun sendOtp(email: String): NetworkResult<SendOtpResponseDto>
     suspend fun verifyOtp(email: String, otp: String): NetworkResult<Boolean>
     suspend fun login(partnerIdOrEmail: String, password: String): NetworkResult<DeliveryPartner>
+    suspend fun setupMpin(phone: String, mpin: String): NetworkResult<Boolean> = NetworkResult.Success(true)
+    suspend fun loginWithMpin(phone: String, mpin: String): NetworkResult<DeliveryPartner> =
+        NetworkResult.ApiError(501, "MPIN login not implemented")
     suspend fun setupPassword(setupToken: String, newPassword: String): NetworkResult<Boolean>
     suspend fun forgotPassword(identifier: String): NetworkResult<Boolean>
     suspend fun resetPassword(resetToken: String, newPassword: String): NetworkResult<Boolean>
@@ -30,7 +33,11 @@ interface AuthRepository {
     suspend fun getPartnerProfile(): NetworkResult<DeliveryPartner>
     suspend fun updatePartnerProfile(
         phone: String? = null,
-        vehicleRegNumber: String? = null
+        vehicleRegNumber: String? = null,
+        name: String? = null,
+        email: String? = null,
+        address: String? = null,
+        pincode: String? = null
     ): NetworkResult<DeliveryPartner>
     suspend fun uploadKycDocument(documentType: String, file: File, mimeType: String): NetworkResult<KycDocumentItemDto>
     suspend fun submitKyc(

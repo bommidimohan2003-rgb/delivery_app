@@ -61,6 +61,10 @@ import com.payent.delivery.domain.model.DailyOrderEarning
 import com.payent.delivery.domain.model.DayEarningsBreakdown
 import com.payent.delivery.domain.model.EarningsTimeRange
 import com.payent.delivery.domain.model.WeekEarningsBreakdown
+import com.payent.delivery.ui.theme.DarkBackground
+import com.payent.delivery.ui.theme.DarkBorder
+import com.payent.delivery.ui.theme.DarkSurface
+import com.payent.delivery.ui.theme.DarkSurfaceVariant
 import java.util.Locale
 
 /**
@@ -85,16 +89,19 @@ fun EarningsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
 
-    // Editorial White Palette
-    val screenBg = Color.White
-    val cardBg = Color.White
-    val surfaceLightGrey = Color(0xFFF9FAFB)
-    val cardBorder = Color(0xFFE5E7EB)
-    val textPrimary = Color(0xFF111111)
-    val textSecondary = Color(0xFF6B7280)
-    val textMuted = Color(0xFF9CA3AF)
+    val isDark = MaterialTheme.colorScheme.background == DarkBackground ||
+            MaterialTheme.colorScheme.surface == DarkSurface
+
+    // Editorial Palette matching Light & Dark Design System
+    val screenBg = if (isDark) DarkBackground else Color(0xFFFAFAFA)
+    val cardBg = if (isDark) DarkSurface else Color.White
+    val surfaceLightGrey = if (isDark) DarkSurfaceVariant else Color(0xFFF1F5F9)
+    val cardBorder = if (isDark) DarkBorder else Color(0xFFE5E7EB)
+    val textPrimary = if (isDark) Color.White else Color(0xFF111111)
+    val textSecondary = if (isDark) Color(0xFFB8B8B8) else Color(0xFF6B7280)
+    val textMuted = if (isDark) Color(0xFF8A8A8A) else Color(0xFF9CA3AF)
     val accentGreen = Color(0xFF16A34A)
-    val primaryBlack = Color.Black
+    val primaryBlack = if (isDark) Color.White else Color.Black
 
     Box(
         modifier = Modifier
@@ -494,7 +501,7 @@ private fun EarningsTabItem(
                 fontSize = 14.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
             ),
-            color = if (isSelected) Color.White else textSecondary
+            color = if (isSelected) (if (primaryBlack == Color.White) Color.Black else Color.White) else textSecondary
         )
     }
 }
@@ -949,7 +956,7 @@ private fun CompletedOrderItemCard(
                         Icon(
                             imageVector = Icons.Outlined.DeliveryDining,
                             contentDescription = null,
-                            tint = if (isSelected) Color.White else textPrimary,
+                            tint = if (isSelected) (if (primaryBlack == Color.White) Color.Black else Color.White) else textPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -1335,7 +1342,7 @@ private fun WeeklyDayRowItem(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = if (isSelected) Color.White else textPrimary,
+                        color = if (isSelected) (if (primaryBlack == Color.White) Color.Black else Color.White) else textPrimary,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -1743,7 +1750,7 @@ private fun MonthlyWeekRowItem(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = if (isSelected) Color.White else textPrimary,
+                        color = if (isSelected) (if (primaryBlack == Color.White) Color.Black else Color.White) else textPrimary,
                         maxLines = 1,
                         softWrap = false
                     )

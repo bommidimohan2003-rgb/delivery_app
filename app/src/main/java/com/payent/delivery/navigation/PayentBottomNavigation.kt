@@ -70,10 +70,10 @@ fun PayentBottomNavigation(
     val isDark = MaterialTheme.colorScheme.background == DarkBackground ||
             MaterialTheme.colorScheme.surface == DarkSurface
 
-    // Black dock background matching reference image
-    val containerBg = if (isDark) Color(0xFF0A0A0A) else Color(0xFF000000)
-    val borderCol = if (isDark) Color(0xFF262626) else Color(0xFF1F1F1F)
-    val shadowCol = Color(0x66000000)
+    // White dock in light theme, elevated #242424 dock in #1E1E1E dark theme
+    val containerBg = if (isDark) Color(0xFF242424) else Color(0xFFFFFFFF)
+    val borderCol = if (isDark) Color(0xFF333333) else Color(0xFFE5E7EB)
+    val shadowCol = if (isDark) Color(0x55000000) else Color(0x22000000)
 
     Surface(
         modifier = modifier
@@ -103,6 +103,7 @@ fun PayentBottomNavigation(
                 FloatingNavItem(
                     screen = screen,
                     selected = selected,
+                    isDark = isDark,
                     modifier = Modifier.weight(1f),
                     onClick = {
                         if (screen == Screen.Home) {
@@ -139,17 +140,22 @@ fun PayentBottomNavigation(
 private fun FloatingNavItem(
     screen: Screen,
     selected: Boolean,
+    isDark: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     val scale by animateFloatAsState(
-        targetValue = if (selected) 1.0f else 0.95f,
+        targetValue = if (selected) 1.0f else 0.96f,
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
         label = "nav_item_scale"
     )
 
+    val activeColor = if (isDark) Color.White else Color(0xFF111111)
+    val inactiveColor = if (isDark) Color(0xFFB8B8B8) else Color(0xFF64748B)
+    val activePillBg = if (isDark) Color(0xFF2E2E2E) else Color(0xFFF1F5F9)
+
     val contentColor by animateColorAsState(
-        targetValue = if (selected) Color.White else Color(0xFFB0B0B8),
+        targetValue = if (selected) activeColor else inactiveColor,
         animationSpec = tween(durationMillis = 180),
         label = "nav_item_content_color"
     )
@@ -186,17 +192,18 @@ private fun FloatingNavItem(
             ),
         contentAlignment = Alignment.Center
     ) {
-        // Selected item is framed by a thin white rounded outline rectangle
+        // Selected item is framed by a clean pill indicator
         Box(
             modifier = Modifier
                 .then(
                     if (selected) {
                         Modifier
                             .clip(RoundedCornerShape(18.dp))
-                            .border(1.2.dp, Color.White, RoundedCornerShape(18.dp))
-                            .padding(horizontal = 14.dp, vertical = 5.dp)
+                            .background(activePillBg)
+                            .border(1.dp, activeColor.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
                     } else {
-                        Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+                        Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                     }
                 ),
             contentAlignment = Alignment.Center

@@ -24,6 +24,8 @@ interface SessionManager {
     val partnerNameFlow: Flow<String?>
     val partnerEmailFlow: Flow<String?>
     val partnerPhoneFlow: Flow<String?>
+    val partnerAddressFlow: Flow<String?>
+    val partnerPincodeFlow: Flow<String?>
     val isOnlineStatusFlow: Flow<Boolean>
     val themeModeFlow: Flow<String>
     val languageCodeFlow: Flow<String>
@@ -43,6 +45,16 @@ interface SessionManager {
         email: String? = null,
         phone: String? = null
     )
+    suspend fun savePartnerProfileDetails(
+        name: String,
+        email: String?,
+        phone: String,
+        address: String?,
+        pincode: String?
+    ) {}
+    fun saveMpin(phone: String, mpin: String) {}
+    fun getMpinPhoneSync(): String? = null
+    fun verifyMpinSync(phone: String, mpin: String): Boolean = false
     suspend fun saveOnlineStatus(isOnline: Boolean)
     suspend fun saveThemeMode(mode: String)
     suspend fun saveLanguageCode(code: String)
@@ -79,10 +91,14 @@ class EncryptedSessionManager(private val context: Context) : SessionManager {
     companion object {
         private const val KEY_TOKEN = "secure_auth_token"
         private const val KEY_REFRESH_TOKEN = "secure_refresh_token"
+        private const val KEY_MPIN_PHONE = "secure_mpin_phone"
+        private const val KEY_MPIN_VALUE = "secure_mpin_value"
         private val KEY_PARTNER_ID = stringPreferencesKey("partner_id")
         private val KEY_PARTNER_NAME = stringPreferencesKey("partner_name")
         private val KEY_PARTNER_EMAIL = stringPreferencesKey("partner_email")
         private val KEY_PARTNER_PHONE = stringPreferencesKey("partner_phone")
+        private val KEY_PARTNER_ADDRESS = stringPreferencesKey("partner_address")
+        private val KEY_PARTNER_PINCODE = stringPreferencesKey("partner_pincode")
         private val KEY_IS_ONLINE = booleanPreferencesKey("is_online_status")
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_LANGUAGE_CODE = stringPreferencesKey("language_code")
@@ -105,6 +121,14 @@ class EncryptedSessionManager(private val context: Context) : SessionManager {
 
     override val partnerPhoneFlow: Flow<String?> = context.dataStore.data.map { preferences ->
         preferences[KEY_PARTNER_PHONE]
+    }
+
+    override val partnerAddressFlow: Flow<String?> = context.dataStore.data.map { preferences ->
+        preferences[KEY_PARTNER_ADDRESS]
+    }
+
+    override val partnerPincodeFlow: Flow<String?> = context.dataStore.data.map { preferences ->
+        preferences[KEY_PARTNER_PINCODE]
     }
 
     override val isOnlineStatusFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -177,6 +201,44 @@ class EncryptedSessionManager(private val context: Context) : SessionManager {
         }
     }
 
+    override suspend fun savePartnerProfileDetails(
+        name: String,
+        email: String?,
+        phone: String,
+        address: String?,
+        pincode: String?
+    ) {
+        context.dataStore.edit { preferences ->
+            if (name.isNotBlank()) preferences[KEY_PARTNER_NAME] = name
+            if (!email.isNullOrBlank()) preferences[KEY_PARTNER_EMAIL] = email else preferences.remove(KEY_PARTNER_EMAIL)
+            if (phone.isNotBlank()) preferences[KEY_PARTNER_PHONE] = phone
+            if (!address.isNullOrBlank()) preferences[KEY_PARTNER_ADDRESS] = address else preferences.remove(KEY_PARTNER_ADDRESS)
+            if (!pincode.isNullOrBlank()) preferences[KEY_PARTNER_PINCODE] = pincode else preferences.remove(KEY_PARTNER_PINCODE)
+        }
+    }
+
+    private fun normalizePhone10(phone: String): String {
+        val digits = phone.filter { it.isDigit() }
+        return if (digits.length > 10) digits.takeLast(10) else digits
+    }
+
+    override fun saveMpin(phone: String, mpin: String) {
+        encryptedPrefs.edit()
+            .putString(KEY_MPIN_PHONE, normalizePhone10(phone))
+            .putString(KEY_MPIN_VALUE, mpin.trim())
+            .apply()
+    }
+
+    override fun getMpinPhoneSync(): String? {
+        return encryptedPrefs.getString(KEY_MPIN_PHONE, null)
+    }
+
+    override fun verifyMpinSync(phone: String, mpin: String): Boolean {
+        val savedPhone = encryptedPrefs.getString(KEY_MPIN_PHONE, null) ?: return false
+        val savedMpin = encryptedPrefs.getString(KEY_MPIN_VALUE, null) ?: return false
+        return normalizePhone10(phone) == savedPhone && mpin.trim() == savedMpin
+    }
+
     override suspend fun saveOnlineStatus(isOnline: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[KEY_IS_ONLINE] = isOnline
@@ -214,7 +276,15 @@ class EncryptedSessionManager(private val context: Context) : SessionManager {
     }
 
     override suspend fun clearSession() {
+        val savedMpinPhone = encryptedPrefs.getString(KEY_MPIN_PHONE, null)
+        val savedMpinValue = encryptedPrefs.getString(KEY_MPIN_VALUE, null)
         encryptedPrefs.edit().clear().apply()
+        if (savedMpinPhone != null && savedMpinValue != null) {
+            encryptedPrefs.edit()
+                .putString(KEY_MPIN_PHONE, savedMpinPhone)
+                .putString(KEY_MPIN_VALUE, savedMpinValue)
+                .apply()
+        }
         _tokenFlow.value = null
         _refreshTokenFlow.value = null
         context.dataStore.edit { preferences ->

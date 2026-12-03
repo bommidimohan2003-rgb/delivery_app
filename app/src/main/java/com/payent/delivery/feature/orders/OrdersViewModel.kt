@@ -52,7 +52,7 @@ class OrdersViewModel(
         )
     }
 
-    private val _uiState = MutableStateFlow(OrdersUiState(availableOrders = sampleOrders))
+    private val _uiState = MutableStateFlow(OrdersUiState())
     val uiState: StateFlow<OrdersUiState> = _uiState.asStateFlow()
 
     private var pollingJob: Job? = null
@@ -77,11 +77,19 @@ class OrdersViewModel(
         _uiState.update { it.copy(partnerKycStatus = status) }
     }
 
-    fun updateOnlineStatus(isOnline: Boolean) {
+    fun updateOnlineStatus(isOnline: Boolean, syncToBackend: Boolean = false) {
         _uiState.update { it.copy(isOnline = isOnline) }
+        if (syncToBackend) {
+            viewModelScope.launch {
+                ordersRepository.updateAvailabilityStatus(isOnline)
+                if (isOnline) {
+                    pollAvailableAssignments()
+                }
+            }
+        }
         if (isOnline && isScreenVisible) {
             startPolling()
-        } else {
+        } else if (!isOnline) {
             stopPolling()
         }
     }
@@ -112,11 +120,12 @@ class OrdersViewModel(
                         Order(
                             id = dto.assignmentId,
                             orderNumber = dto.bookingId ?: dto.assignmentId,
-                            vendorName = "Vendor (${dto.pickupGeneralArea})",
+                            vendorName = dto.productTitle?.takeIf { it.isNotBlank() } ?: "Vendor (${dto.pickupGeneralArea})",
                             vendorAddress = dto.pickupGeneralArea,
                             deliveryAddress = dto.dropGeneralArea,
-                            rentalPeriod = "${dto.deliveryType} Delivery (${dto.secondsRemaining}s left)",
-                            payoutAmount = 50.0,
+                            rentalPeriod = dto.rentalPeriod?.takeIf { it.isNotBlank() }
+                                ?: "${dto.deliveryType} Delivery (${dto.secondsRemaining}s left)",
+                            payoutAmount = dto.payoutAmount ?: 50.0,
                             status = OrderStatus.AVAILABLE
                         )
                     }
@@ -263,9 +272,7 @@ class OrdersViewModel(
             val activeResult = ordersRepository.getActiveOrders()
 
             _uiState.update { state ->
-                val availList = (availableResult as? NetworkResult.Success)?.data.let {
-                    if (it.isNullOrEmpty()) sampleOrders else it
-                }
+                val availList = (availableResult as? NetworkResult.Success)?.data ?: emptyList()
                 val activeList = (activeResult as? NetworkResult.Success)?.data ?: emptyList()
 
                 state.copy(

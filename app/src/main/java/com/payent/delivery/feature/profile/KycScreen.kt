@@ -92,12 +92,12 @@ fun KycScreen(
     val isDark = MaterialTheme.colorScheme.background == DarkBackground ||
             MaterialTheme.colorScheme.surface == DarkSurface
 
-    // Editorial Palette
-    val screenBg = if (isDark) DarkBackground else Color.White
-    val cardBg = if (isDark) Color(0xFF141414) else Color.White
-    val cardBorder = if (isDark) Color(0xFF282828) else Color(0xFFE5E7EB)
+    // Editorial Palette matching #1E1E1E Dark / #FAFAFA Light
+    val screenBg = if (isDark) DarkBackground else Color(0xFFFAFAFA)
+    val cardBg = if (isDark) Color(0xFF242424) else Color.White
+    val cardBorder = if (isDark) Color(0xFF333333) else Color(0xFFE5E7EB)
     val textPrimary = if (isDark) Color.White else Color(0xFF111111)
-    val textSecondary = if (isDark) Color(0xFFAAAAAA) else Color(0xFF6B7280)
+    val textSecondary = if (isDark) Color(0xFFB8B8B8) else Color(0xFF6B7280)
 
     var activeDocTypeForPicker by remember { mutableStateOf<KycDocumentType?>(null) }
 

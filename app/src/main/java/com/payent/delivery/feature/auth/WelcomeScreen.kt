@@ -162,7 +162,7 @@ fun WelcomeScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = "Welcome, Partner",
+                    text = "Welcome Partner",
                     fontSize = 32.sp,
                     lineHeight = 38.sp,
                     fontWeight = FontWeight.ExtraBold,

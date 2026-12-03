@@ -141,6 +141,8 @@ data class PartnerProfileDto(
     val name: String,
     val phone: String? = null,
     val email: String? = null,
+    val address: String? = null,
+    val pincode: String? = null,
     @SerializedName("is_online")
     val isOnline: Boolean = false,
     @SerializedName("is_busy")
@@ -158,9 +160,18 @@ data class PartnerProfileDto(
 )
 
 data class UpdateProfileRequestDto(
+    val name: String? = null,
+    val email: String? = null,
     val phone: String? = null,
+    val address: String? = null,
+    val pincode: String? = null,
     @SerializedName("vehicle_registration_number")
     val vehicleRegistrationNumber: String? = null
+)
+
+data class MpinRequestDto(
+    val phone: String,
+    val mpin: String
 )
 
 data class ProfileResponseDto(
